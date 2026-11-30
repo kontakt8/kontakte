@@ -6,6 +6,10 @@ Mit k8 pflegt Ihr Unternehmen externe Kontakte zentral. Alle zugewiesenen Person
 
 **Für den Start brauchen Sie** ein geschäftliches Microsoft-365-Konto mit Exchange Online, einen Microsoft-365-Administrator und ein Pilotkonto. Wenn Sie Ihre Microsoft-365-Umgebung von einem IT-Dienstleister betreuen lassen, schicken Sie ihm den Link zu dieser Anleitung.
 
+**Ihre gemeinsamen Kontakte liegen in Exchange Online** in Ihrer Microsoft-365-Organisation. Teams ist eine zusätzliche Oberfläche. Die Installationspakete für Outlook und Teams auf dieser Seite benötigen für die Grundfunktionen keine SharePoint-Site.
+
+Die erweiterte Kontaktakte speichert Eingaben wie Familie, Lebenslauf oder Bankverbindungen im privaten Azure-Speicher des k8-Dienstes, getrennt nach Mandant und Kontakt. Das separat eingerichtete Journal für Änderungen am Exchange-Kontakt liegt in einer geschützten SharePoint-Liste. Die Kontaktakte speichert im Bereich **Dokumente** Verweise auf Dateien. Die Dateien selbst liegen am verlinkten Ort.
+
 | Aufgabe | Wer sie übernimmt |
 | --- | --- |
 | App für Outlook und Teams bereitstellen | Globaler Administrator im eigenen Microsoft-365-Mandanten |
@@ -48,3 +52,7 @@ Microsoft kann einige Stunden brauchen, bis die App erscheint. Prüfen Sie den Z
 Normale Updates kommen zentral und werden beim nächsten Öffnen geladen. Ändern sich das Microsoft-Paket oder seine Berechtigungen, erhalten Sie einen Hinweis zur nötigen Aktualisierung oder Zustimmung. Azure und die technische Bereitstellung betreibt funktion8. Auf den Geräten der Mitarbeitenden sind keine lokalen Dienste erforderlich.
 
 Für die IT gibt es die [Details zu Rollen und Berechtigungen](ADMIN.md) und den [maschinenlesbaren Ablauf](install.json). Für Codex oder einen anderen Assistenten öffnen Sie [AGENTS.md](AGENTS.md). Geben Sie bei einer Störung an, welcher Installationsschritt betroffen ist, ob Teams oder Outlook verwendet wird und welchen Fehler die App anzeigt.
+
+## Lizenz und Nutzungsbedingungen
+
+Die Anleitung steht unter **CC BY 4.0**. Für die Installationsdateien gelten die k8-Nutzungsbedingungen für den jeweiligen Kundenmandanten. Die Rechte an der Marke k8 und am Logo bleiben vorbehalten. [Vollständige Lizenz und Nutzungsbedingungen](LICENSE.md)
