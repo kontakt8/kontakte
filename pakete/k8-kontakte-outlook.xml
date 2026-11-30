@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xsi:type="MailApp">
+  <Id>48233aea-59de-4780-9024-c9d85af10678</Id>
+  <Version>1.0.1.0</Version>
+  <ProviderName>funktion8</ProviderName>
+  <DefaultLocale>de-DE</DefaultLocale>
+  <DisplayName DefaultValue="k8 Kontakte"/>
+  <Description DefaultValue="Externe Adressen aus der geöffneten E-Mail übernehmen und Firmenkontakte pflegen."/>
+  <!-- k8 application identity. Command icons below use Fluent Person Mail. -->
+  <IconUrl DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-64.png"/>
+  <HighResolutionIconUrl DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-128.png"/>
+  <SupportUrl DefaultValue="https://funktion8.de/"/>
+  <Hosts><Host Name="Mailbox"/></Hosts>
+  <Requirements><Sets><Set Name="Mailbox" MinVersion="1.1"/></Sets></Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/mail.html"/>
+        <RequestedHeight>320</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <Permissions>ReadItem</Permissions>
+  <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+  <DisableEntityHighlighting>true</DisableEntityHighlighting>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Requirements><bt:Sets DefaultMinVersion="1.3"><bt:Set Name="Mailbox"/></bt:Sets></Requirements>
+    <Hosts>
+      <Host xsi:type="MailHost">
+        <DesktopFormFactor>
+          <ExtensionPoint xsi:type="MessageReadCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="GALDesk.Group">
+                <Label resid="GALDesk.Group.Label"/>
+                <Control xsi:type="Button" id="GALDesk.Open">
+                  <Label resid="GALDesk.Open.Label"/>
+                  <Supertip>
+                    <Title resid="GALDesk.Open.Label"/>
+                    <Description resid="GALDesk.Open.Tip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="GALDesk.Command16"/>
+                    <bt:Image size="20" resid="GALDesk.Command20"/>
+                    <bt:Image size="24" resid="GALDesk.Command24"/>
+                    <bt:Image size="32" resid="GALDesk.Command32"/>
+                    <bt:Image size="40" resid="GALDesk.Command40"/>
+                    <bt:Image size="48" resid="GALDesk.Command48"/>
+                    <bt:Image size="64" resid="GALDesk.Command64"/>
+                    <bt:Image size="80" resid="GALDesk.Command80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="GALDesk.Taskpane"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="GALDesk.Command16" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-16.png"/>
+        <bt:Image id="GALDesk.Command20" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-20.png"/>
+        <bt:Image id="GALDesk.Command24" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-24.png"/>
+        <bt:Image id="GALDesk.Command32" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-32.png"/>
+        <bt:Image id="GALDesk.Command40" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-40.png"/>
+        <bt:Image id="GALDesk.Command48" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-48.png"/>
+        <bt:Image id="GALDesk.Command64" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-64.png"/>
+        <bt:Image id="GALDesk.Command80" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="GALDesk.Taskpane" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/mail.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GALDesk.Group.Label" DefaultValue="k8 Kontakte"/>
+        <bt:String id="GALDesk.Open.Label" DefaultValue="Adressen aus E-Mail"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GALDesk.Open.Tip" DefaultValue="Findet externe Adressen in der geöffneten E-Mail und gleicht sie mit dem Firmenadressbuch ab."/>
+      </bt:LongStrings>
+    </Resources>
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <Requirements><bt:Sets DefaultMinVersion="1.5"><bt:Set Name="Mailbox"/></bt:Sets></Requirements>
+      <Hosts>
+        <Host xsi:type="MailHost">
+          <DesktopFormFactor>
+            <ExtensionPoint xsi:type="MessageReadCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="GALDesk.Group">
+                  <Label resid="GALDesk.Group.Label"/>
+                  <Control xsi:type="Button" id="GALDesk.Open">
+                    <Label resid="GALDesk.Open.Label"/>
+                    <Supertip>
+                      <Title resid="GALDesk.Open.Label"/>
+                      <Description resid="GALDesk.Open.Tip"/>
+                    </Supertip>
+                    <Icon>
+                      <bt:Image size="16" resid="GALDesk.Command16"/>
+                      <bt:Image size="20" resid="GALDesk.Command20"/>
+                      <bt:Image size="24" resid="GALDesk.Command24"/>
+                      <bt:Image size="32" resid="GALDesk.Command32"/>
+                      <bt:Image size="40" resid="GALDesk.Command40"/>
+                      <bt:Image size="48" resid="GALDesk.Command48"/>
+                      <bt:Image size="64" resid="GALDesk.Command64"/>
+                      <bt:Image size="80" resid="GALDesk.Command80"/>
+                    </Icon>
+                    <Action xsi:type="ShowTaskpane">
+                      <SourceLocation resid="GALDesk.Taskpane"/>
+                      <SupportsPinning>true</SupportsPinning>
+                    </Action>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
+          </DesktopFormFactor>
+          <MobileFormFactor>
+            <FunctionFile resid="GALDesk.Taskpane"/>
+            <ExtensionPoint xsi:type="MobileMessageReadCommandSurface">
+              <Group id="GALDesk.Mobile.Group">
+                <Label resid="GALDesk.Group.Label"/>
+                <Control xsi:type="MobileButton" id="GALDesk.Mobile.Open">
+                  <Label resid="GALDesk.Open.Label"/>
+                  <Icon xsi:type="bt:MobileIconList">
+                    <bt:Image size="25" scale="1" resid="GALDesk.Command25"/>
+                    <bt:Image size="25" scale="2" resid="GALDesk.Command50"/>
+                    <bt:Image size="25" scale="3" resid="GALDesk.Command75"/>
+                    <bt:Image size="32" scale="1" resid="GALDesk.Command32"/>
+                    <bt:Image size="32" scale="2" resid="GALDesk.Command64"/>
+                    <bt:Image size="32" scale="3" resid="GALDesk.Command96"/>
+                    <bt:Image size="48" scale="1" resid="GALDesk.Command48"/>
+                    <bt:Image size="48" scale="2" resid="GALDesk.Command96"/>
+                    <bt:Image size="48" scale="3" resid="GALDesk.Command144"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="GALDesk.Taskpane"/>
+                  </Action>
+                </Control>
+              </Group>
+            </ExtensionPoint>
+          </MobileFormFactor>
+        </Host>
+      </Hosts>
+      <Resources>
+        <bt:Images>
+          <bt:Image id="GALDesk.Command16" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-16.png"/>
+          <bt:Image id="GALDesk.Command20" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-20.png"/>
+          <bt:Image id="GALDesk.Command24" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-24.png"/>
+          <bt:Image id="GALDesk.Command25" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-25.png"/>
+          <bt:Image id="GALDesk.Command32" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-32.png"/>
+          <bt:Image id="GALDesk.Command40" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-40.png"/>
+          <bt:Image id="GALDesk.Command48" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-48.png"/>
+          <bt:Image id="GALDesk.Command50" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-50.png"/>
+          <bt:Image id="GALDesk.Command64" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-64.png"/>
+          <bt:Image id="GALDesk.Command75" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-75.png"/>
+          <bt:Image id="GALDesk.Command80" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-80.png"/>
+          <bt:Image id="GALDesk.Command96" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-96.png"/>
+          <bt:Image id="GALDesk.Command144" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/icons/icon-command-144.png"/>
+        </bt:Images>
+        <bt:Urls>
+          <bt:Url id="GALDesk.Taskpane" DefaultValue="https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/mail.html"/>
+        </bt:Urls>
+        <bt:ShortStrings>
+          <bt:String id="GALDesk.Group.Label" DefaultValue="k8 Kontakte"/>
+          <bt:String id="GALDesk.Open.Label" DefaultValue="Adressen aus E-Mail"/>
+        </bt:ShortStrings>
+        <bt:LongStrings>
+          <bt:String id="GALDesk.Open.Tip" DefaultValue="Findet externe Adressen in der geöffneten E-Mail und gleicht sie mit dem Firmenadressbuch ab."/>
+        </bt:LongStrings>
+      </Resources>
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>

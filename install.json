@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "product": "k8",
+  "name": "k8 Kontakte für Microsoft 365",
+  "repository": "https://github.com/kontakt8/kontakte",
+  "language": "de",
+  "tenant": {
+    "type": "microsoft-365-commercial",
+    "idFormat": "uuid",
+    "requiresExchangeOnline": true,
+    "requiresCustomerAzure": false,
+    "requiresCustomerSharePoint": false,
+    "providerActivation": {
+      "service": "Verwaltung8",
+      "product": "k8",
+      "requiredTenantStatus": "active",
+      "requiredProductEnabled": true,
+      "writeQuotaRequiredForWriting": true
+    }
+  },
+  "roles": {
+    "deploymentAdmin": {
+      "authority": "entra",
+      "oneOf": [
+        "Global Administrator"
+      ]
+    },
+    "consentAdmin": {
+      "authority": "entra",
+      "oneOf": [
+        "Cloud Application Administrator",
+        "Global Administrator"
+      ]
+    },
+    "exchangeRoleAdmin": {
+      "authority": "exchange-online",
+      "requires": [
+        "Role Management"
+      ]
+    },
+    "editor": {
+      "authority": "k8-contact-api",
+      "requires": [
+        "GAL.Editor"
+      ]
+    },
+    "providerAdmin": {
+      "authority": "verwaltung8",
+      "requires": [
+        "Verwaltung8.Admin"
+      ]
+    }
+  },
+  "delegatedPermissions": [
+    {
+      "client": "frontend",
+      "resource": "microsoft-graph",
+      "scope": "OrgContact.Read.All",
+      "neededFor": "read"
+    },
+    {
+      "client": "frontend",
+      "resource": "contact-api",
+      "scope": "access_as_user",
+      "neededFor": "read"
+    },
+    {
+      "client": "contact-api",
+      "resource": "exchange-online",
+      "scope": "Exchange.Manage",
+      "neededFor": "write"
+    }
+  ],
+  "exchangeEditorCommands": [
+    "Get-MailContact",
+    "Get-Contact",
+    "New-MailContact",
+    "Set-Contact",
+    "Set-MailContact",
+    "Remove-MailContact",
+    "Get-AcceptedDomain"
+  ],
+  "steps": [
+    {
+      "id": "identify-tenant",
+      "actor": "customer",
+      "action": "confirm-tenant-id-and-pilot-user",
+      "requires": [],
+      "verify": "session-tenant-id-matches-requested-tenant-id"
+    },
+    {
+      "id": "activate-product",
+      "actor": "provider",
+      "role": "providerAdmin",
+      "action": "activate-customer-and-product",
+      "requires": [
+        "identify-tenant"
+      ],
+      "verify": "provider-reports-k8-enabled-for-tenant-id"
+    },
+    {
+      "id": "assign-apps",
+      "actor": "customer",
+      "role": "deploymentAdmin",
+      "action": "upload-selected-packages-and-assign-pilot",
+      "requires": [
+        "identify-tenant"
+      ],
+      "portal": "https://admin.microsoft.com/",
+      "verify": "selected-manifest-ids-assigned-to-pilot"
+    },
+    {
+      "id": "grant-reading",
+      "actor": "customer",
+      "role": "consentAdmin",
+      "action": "grant-delegated-permissions-for-read",
+      "requires": [
+        "identify-tenant"
+      ],
+      "portal": "https://entra.microsoft.com/",
+      "verify": "both-frontend-scopes-confirmed-in-target-tenant"
+    },
+    {
+      "id": "verify-reading",
+      "actor": "customer",
+      "action": "open-assigned-hosts-and-read-contacts",
+      "requires": [
+        "activate-product",
+        "assign-apps",
+        "grant-reading"
+      ],
+      "verify": "pilot-sees-own-organisation-and-contacts"
+    },
+    {
+      "id": "configure-writing",
+      "actor": "customer",
+      "optional": true,
+      "roles": [
+        "consentAdmin",
+        "exchangeRoleAdmin"
+      ],
+      "action": "grant-exchange-delegation-and-assign-editor-rights",
+      "requires": [
+        "verify-reading"
+      ],
+      "verify": "editor-has-app-role-and-exchange-cmdlets"
+    },
+    {
+      "id": "verify-writing",
+      "actor": "customer",
+      "optional": true,
+      "role": "editor",
+      "action": "create-update-delete-own-test-contact",
+      "requires": [
+        "configure-writing"
+      ],
+      "verify": "read-back-each-change-and-confirm-cleanup"
+    }
+  ],
+  "updates": {
+    "normalRelease": "central-web-on-next-open",
+    "manifestChange": "customer-admin-package-update-if-required"
+  },
+  "documentation": {
+    "customer": "README.md",
+    "administrators": "ADMIN.md",
+    "agent": "AGENTS.md"
+  },
+  "applications": {
+    "frontend": {
+      "applicationId": "44cb7bcc-4372-4178-8fb0-ff11c9f09cb1"
+    },
+    "contact-api": {
+      "applicationId": "90a1065f-11e3-455d-be51-b147bb3bc4d1"
+    }
+  },
+  "packages": [
+    {
+      "id": "personal-app",
+      "type": "teams-app",
+      "hosts": [
+        "teams",
+        "outlook"
+      ],
+      "appId": "d281510c-5077-470b-a73f-961a82b32062",
+      "version": "1.0.3",
+      "entryPoint": "https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/personal.html",
+      "file": "pakete/k8-kontakte-microsoft365.zip",
+      "downloadUrl": "https://raw.githubusercontent.com/kontakt8/kontakte/main/pakete/k8-kontakte-microsoft365.zip",
+      "sha256": "7a25023852034a61f82b2d859b2faa3f4e81e2a66f669ca9dcf3e214aa1f6f49"
+    },
+    {
+      "id": "outlook-mail-add-in",
+      "type": "office-add-in",
+      "hosts": [
+        "outlook"
+      ],
+      "appId": "48233aea-59de-4780-9024-c9d85af10678",
+      "version": "1.0.1.0",
+      "entryPoint": "https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/mail.html",
+      "file": "pakete/k8-kontakte-outlook.xml",
+      "downloadUrl": "https://raw.githubusercontent.com/kontakt8/kontakte/main/pakete/k8-kontakte-outlook.xml",
+      "sha256": "e667190f5fe7cf0a27ec0ce73c3a9265bbb10ccffc7fda3f750abd5fa451adcf"
+    }
+  ]
+}
