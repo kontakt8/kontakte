@@ -1,0 +1,152 @@
+name: Sign k8 installer and publish immutable release
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/release-k8.yml
+      - scripts/Build-K8Release.ps1
+      - install.json
+      - pakete/**
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: k8 release tag, matching the Teams package version (for example v1.0.3)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify-packages:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate manifests and generate SHA-256 catalog
+        shell: pwsh
+        run: |
+          $metadata = Get-Content install.json -Raw | ConvertFrom-Json
+          $tag = 'v' + ($metadata.packages | Where-Object id -CEQ personal-app).version
+          ./scripts/Build-K8Release.ps1 -Phase Prepare -Tag $tag -SourceRoot . -OutputRoot (Join-Path $env:RUNNER_TEMP k8-validate)
+
+  publish:
+    needs: verify-packages
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'kontakt8/kontakte'
+    runs-on: windows-2025
+    environment: k8-release
+    concurrency:
+      group: k8-immutable-release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      K8_RELEASE_TAG: ${{ inputs.tag }}
+      K8_RELEASE_DIR: ${{ github.workspace }}/.k8-release
+      SIGNER_SUBJECT: ${{ vars.K8_SIGNER_SUBJECT }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check release policy and signer configuration
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_ENDPOINT: ${{ vars.K8_SIGNING_ENDPOINT }}
+          SIGNING_ACCOUNT: ${{ vars.K8_SIGNING_ACCOUNT }}
+          SIGNING_PROFILE: ${{ vars.K8_SIGNING_PROFILE }}
+          AZURE_CLIENT_ID: ${{ vars.K8_SIGNING_AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.K8_SIGNING_AZURE_TENANT_ID }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:K8_RELEASE_TAG -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
+            throw 'Invalid k8 release tag.'
+          }
+          $policy = gh api "repos/$env:GH_REPO/immutable-releases" -H 'X-GitHub-Api-Version: 2026-03-10' --jq '.enabled'
+          if ($LASTEXITCODE -ne 0 -or $policy -cne 'true') {
+            throw 'GitHub must confirm immutable releases are enabled before signing.'
+          }
+          foreach ($setting in 'SIGNING_ENDPOINT','SIGNING_ACCOUNT','SIGNING_PROFILE','SIGNER_SUBJECT','AZURE_CLIENT_ID','AZURE_TENANT_ID') {
+            if (![Environment]::GetEnvironmentVariable($setting)) {
+              throw "GitHub signing environment is missing $setting."
+            }
+          }
+          ./scripts/Build-K8Release.ps1 -Phase Prepare -Tag $env:K8_RELEASE_TAG -SourceRoot . -OutputRoot $env:K8_RELEASE_DIR
+      - name: Sign in to Azure using GitHub OIDC
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.K8_SIGNING_AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.K8_SIGNING_AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Sign Microsoft 365 file catalog with Public Trust certificate
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2
+        with:
+          endpoint: ${{ vars.K8_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.K8_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.K8_SIGNING_PROFILE }}
+          files: ${{ env.K8_RELEASE_DIR }}/k8-kontakte.cat
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+      - name: Verify Authenticode and generate installer and SBOM
+        shell: pwsh
+        run: |
+          ./scripts/Build-K8Release.ps1 -Phase Package -Tag $env:K8_RELEASE_TAG -SourceRoot . -OutputRoot $env:K8_RELEASE_DIR -PublisherSubject $env:SIGNER_SUBJECT
+      - name: Attest installer provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: ${{ env.K8_RELEASE_DIR }}/k8-kontakte-installation-${{ inputs.tag }}.zip
+      - name: Attest CycloneDX SBOM for signed installer
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: ${{ env.K8_RELEASE_DIR }}/k8-kontakte-installation-${{ inputs.tag }}.zip
+          sbom-path: ${{ env.K8_RELEASE_DIR }}/k8-kontakte.cdx.json
+      - name: Publish and verify immutable release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $tag = $env:K8_RELEASE_TAG
+          $installer = Join-Path $env:K8_RELEASE_DIR "k8-kontakte-installation-$tag.zip"
+          $sbom = Join-Path $env:K8_RELEASE_DIR 'k8-kontakte.cdx.json'
+          $notes = 'Microsoft-365-Installationspaket für k8 Kontakte mit Authenticode-signiertem SHA-256-Dateikatalog sowie Build- und CycloneDX-SBOM-Attestierungen.'
+          gh attestation verify $installer --repo $env:GH_REPO --signer-workflow "$env:GH_REPO/.github/workflows/release-k8.yml"
+          gh attestation verify $installer --repo $env:GH_REPO --signer-workflow "$env:GH_REPO/.github/workflows/release-k8.yml" --predicate-type 'https://cyclonedx.org/bom'
+          $policy = gh api "repos/$env:GH_REPO/immutable-releases" -H 'X-GitHub-Api-Version: 2026-03-10' --jq '.enabled'
+          if ($policy -cne 'true') { throw 'Immutable release policy is not enabled.' }
+          gh release create $tag $installer $sbom --draft --target $env:GITHUB_SHA --title "k8 Kontakte $tag" --notes $notes
+          $draft = gh release view $tag --json assets,isDraft | ConvertFrom-Json
+          if (!$draft.isDraft -or $draft.assets.Count -ne 2) { throw 'Release draft does not contain exactly the expected assets.' }
+          foreach ($file in @($installer,$sbom)) {
+            $assetName = Split-Path $file -Leaf
+            $expected = 'sha256:' + (Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant()
+            $asset = @($draft.assets | Where-Object name -CEQ $assetName)
+            if ($asset.Count -ne 1 -or $asset[0].digest -cne $expected) {
+              throw "GitHub asset digest failed verification for $assetName."
+            }
+          }
+          gh release edit $tag --draft=false
+          $release = gh api "repos/$env:GH_REPO/releases/tags/$tag" -H 'X-GitHub-Api-Version: 2026-03-10' | ConvertFrom-Json
+          if ($release.immutable -ne $true -or $release.draft -ne $false -or $release.target_commitish -cne $env:GITHUB_SHA) {
+            throw 'GitHub did not confirm an immutable release at the expected source commit.'
+          }
+          for ($attempt=1; $attempt -le 3; $attempt++) {
+            try {
+              gh release verify $tag
+              gh release verify-asset $tag $installer
+              gh release verify-asset $tag $sbom
+              break
+            } catch {
+              if ($attempt -eq 3) { throw }
+              Start-Sleep -Seconds (2*$attempt)
+            }
+          }
+          $release.html_url
+
