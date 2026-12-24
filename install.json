@@ -28,7 +28,7 @@
     "consentAdmin": {
       "authority": "entra",
       "oneOf": [
-        "Cloud Application Administrator",
+        "Privileged Role Administrator",
         "Global Administrator"
       ]
     },
@@ -42,7 +42,8 @@
       "authority": "k8-contact-api",
       "requires": [
         "GAL.Editor"
-      ]
+      ],
+      "currentProductionIncludesDeletion": true
     },
     "providerAdmin": {
       "authority": "verwaltung8",
@@ -63,22 +64,7 @@
       "resource": "contact-api",
       "scope": "access_as_user",
       "neededFor": "read"
-    },
-    {
-      "client": "contact-api",
-      "resource": "exchange-online",
-      "scope": "Exchange.Manage",
-      "neededFor": "write"
     }
-  ],
-  "exchangeEditorCommands": [
-    "Get-MailContact",
-    "Get-Contact",
-    "New-MailContact",
-    "Set-Contact",
-    "Set-MailContact",
-    "Remove-MailContact",
-    "Get-AcceptedDomain"
   ],
   "steps": [
     {
@@ -139,11 +125,12 @@
         "consentAdmin",
         "exchangeRoleAdmin"
       ],
-      "action": "grant-exchange-delegation-and-assign-editor-rights",
+      "action": "grant-exchange-app-role-and-assign-editor-rights",
       "requires": [
-        "verify-reading"
+        "identify-tenant",
+        "grant-reading"
       ],
-      "verify": "editor-has-app-role-and-exchange-cmdlets"
+      "verify": "editor-has-gal-editor-and-api-service-principal-has-scoped-exchange-cmdlets"
     },
     {
       "id": "verify-writing",
@@ -202,5 +189,41 @@
       "downloadUrl": "https://raw.githubusercontent.com/kontakt8/kontakte/main/pakete/k8-kontakte-outlook.xml",
       "sha256": "e667190f5fe7cf0a27ec0ce73c3a9265bbb10ccffc7fda3f750abd5fa451adcf"
     }
-  ]
+  ],
+  "applicationPermissions": [
+    {
+      "client": "contact-api",
+      "resource": "exchange-online",
+      "role": "Exchange.ManageAsApp",
+      "neededFor": "write"
+    }
+  ],
+  "exchangeApplicationCommands": [
+    "Get-MailContact",
+    "Get-Contact",
+    "New-MailContact",
+    "Set-Contact",
+    "Set-MailContact",
+    "Remove-MailContact",
+    "Get-AcceptedDomain"
+  ],
+  "setup": {
+    "file": "scripts/Initialize-K8Customer.ps1",
+    "downloadUrl": "https://raw.githubusercontent.com/kontakt8/kontakte/main/scripts/Initialize-K8Customer.ps1",
+    "sha256": "b65ab32b33cdfb5cea41865e18406bc694538ec60b5a9de13d4da671b3102cc6",
+    "powershellMinimumVersion": "7.4",
+    "exchangeModuleMinimumVersion": "3.11.1",
+    "defaultMode": "preview",
+    "applySwitch": "Apply",
+    "consentScope": "named-pilot-preserving-existing-grants",
+    "requiresGlobalAdminForGuidedSetup": true,
+    "assignsPackages": false,
+    "verifiesProviderActivation": false
+  },
+  "verification": {
+    "documentationCheckedUtc": "2026-12-24",
+    "productionDeploymentId": "fc9aa918-f27c-4c8f-8404-0507d6e47959",
+    "productionExchangeMode": "application",
+    "customerTenantEndToEndVerified": false
+  }
 }

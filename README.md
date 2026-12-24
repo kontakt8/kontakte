@@ -1,58 +1,51 @@
 # k8 Kontakte für Microsoft 365
 
-## Gemeinsame Kontakte in Outlook und Teams einrichten
+## Kontakte-App installieren und einen Bearbeiter einrichten
 
-Mit k8 pflegt Ihr Unternehmen externe Kontakte zentral. Alle zugewiesenen Personen können sie in Outlook und Teams finden. Mitarbeitende mit Schreibrecht können Kontakte anlegen, ändern und löschen.
+Mit dieser Anleitung stellt Ihr Microsoft-365-Admin k8 zunächst einem ausgewählten Mitarbeiter bereit. Dieser kann danach gemeinsame externe Kontakte suchen, anlegen und bearbeiten. **Die aktuell ausgelieferte Rolle `GAL.Editor` erlaubt auch das Löschen externer Kontakte.** Wählen Sie deshalb ein entsprechend berechtigtes Pilotkonto.
 
-**Für den Start brauchen Sie** ein geschäftliches Microsoft-365-Konto mit Exchange Online, einen Microsoft-365-Administrator und ein Pilotkonto. Wenn Sie Ihre Microsoft-365-Umgebung von einem IT-Dienstleister betreuen lassen, schicken Sie ihm den Link zu dieser Anleitung.
+**Starten Sie hier: [Schritt-für-Schritt-Anleitung für den Admin](ADMIN.md).** Sie führt durch die Vorbereitung, die Microsoft-Berechtigungen, die Installation und den abschließenden Schreibtest. Vorkenntnisse zu den k8-App-IDs oder Exchange-Rollen sind dafür nicht erforderlich. Für die einmalige Rechtevergabe wird PowerShell verwendet; die Befehle stehen vollständig in der Anleitung.
 
-**Ihre gemeinsamen Kontakte liegen in Exchange Online** in Ihrer Microsoft-365-Organisation. Teams ist eine zusätzliche Oberfläche. Die Installationspakete für Outlook und Teams auf dieser Seite benötigen für die Grundfunktionen keine SharePoint-Site.
+### Das brauchen Sie
 
-Die erweiterte Kontaktakte speichert Eingaben wie Familie, Lebenslauf oder Bankverbindungen im privaten Azure-Speicher des k8-Dienstes, getrennt nach Mandant und Kontakt. Das separat eingerichtete Journal für Änderungen am Exchange-Kontakt liegt in einer geschützten SharePoint-Liste. Die Kontaktakte speichert im Bereich **Dokumente** Verweise auf Dateien. Die Dateien selbst liegen am verlinkten Ort.
+- Ein geschäftliches Microsoft-365-Konto mit Exchange Online für den Pilotbenutzer.
+- Einen globalen Administrator **Ihrer eigenen Microsoft-365-Organisation**. Lokale Windows-Adminrechte reichen nicht. Bei zeitlich aktivierten Adminrollen diese zuerst aktivieren. Für die Exchange-Einrichtung braucht der Admin außerdem die Exchange-Rolle **Role Management**, üblicherweise über **Organization Management**.
+- Die Mandanten-ID, die Anmeldeadresse des Admins und die Anmeldeadresse des Pilotbenutzers. Wie Sie diese finden, steht in [Schritt 1](ADMIN.md#1-die-drei-angaben-bereitlegen).
+- Die Bestätigung von funktion8, dass Ihr Mandant und k8 freigeschaltet sind. Der Kunde braucht keinen Zugang zur funktion8-Mandantenverwaltung.
 
-| Aufgabe | Wer sie übernimmt |
-| --- | --- |
-| App für Outlook und Teams bereitstellen | Globaler Administrator im eigenen Microsoft-365-Mandanten |
-| App-Zustimmung in Microsoft Entra erteilen und Bearbeiter zuweisen | Cloudanwendungsadministrator oder globaler Administrator |
-| Rechte zum Bearbeiten externer Kontakte einrichten | Exchange-Administrator mit der Exchange-Rolle `Role Management` |
-| k8 freischalten und Nutzungsgrenzen setzen | funktion8 in Verwaltung8 |
-| Kontakte suchen und gegebenenfalls bearbeiten | Zugewiesene Mitarbeitende mit ihrem normalen Geschäftskonto |
+Die normale tägliche Nutzung erfolgt mit dem Geschäftskonto des Mitarbeiters. Dafür sind weder Microsoft-365-Adminrechte noch lokale Dienste auf seinem PC erforderlich.
 
-## 1. Freischaltung anfragen
+### Ablauf
 
-Öffnen Sie das [Microsoft Entra Admin Center](https://entra.microsoft.com/). Unter **Microsoft Entra ID → Übersicht** finden Sie die **Mandanten-ID**. Teilen Sie funktion8 diese ID und den Firmennamen über Ihren vereinbarten Kontaktweg mit. Die ID bezeichnet Ihre Microsoft-365-Organisation. Kennwörter und Zugangscodes bleiben bei Ihnen.
-
-funktion8 bestätigt die Freischaltung für k8. Sie können parallel Ihre Microsoft-365-Installation vorbereiten.
-
-## 2. Die App einmal für ein Pilotkonto bereitstellen
-
-Laden Sie die gewünschte Datei im Originalformat herunter. Das ZIP bleibt gepackt.
-
-| Wo soll k8 erscheinen? | Installationsdatei | Auswahl beim Upload |
+| Schritt | Aufgabe | Ergebnis |
 | --- | --- | --- |
-| Persönliche App in Teams und, sofern unterstützt, links in Outlook | [k8 Kontakte für Microsoft 365 – ZIP](https://raw.githubusercontent.com/kontakt8/kontakte/main/pakete/k8-kontakte-microsoft365.zip) | **Teams-App** |
-| Rechts in Outlook beim Öffnen einer E-Mail | [k8 Kontakte für E-Mails – XML](https://raw.githubusercontent.com/kontakt8/kontakte/main/pakete/k8-kontakte-outlook.xml) | **Office-Add-In** |
+| 1 | [Mandant und Konten feststellen](ADMIN.md#1-die-drei-angaben-bereitlegen) | Die Einrichtung betrifft Ihre eigene Organisation. |
+| 2 | [PowerShell vorbereiten](ADMIN.md#2-powershell-einmal-vorbereiten) | Die Microsoft-Verwaltungsmodule sind vorhanden. |
+| 3 | [Rechte prüfen und einrichten](ADMIN.md#3-die-rechte-für-einen-pilotbenutzer-einrichten) | Pilotrolle, Zustimmung und begrenzte Exchange-Anwendungsrechte sind eingerichtet. |
+| 4 | [App herunterladen und zuweisen](ADMIN.md#4-app-herunterladen-und-dem-pilotkonto-zuweisen) | Die App ist dem Pilotkonto in Teams und/oder Outlook zugewiesen. |
+| 5 | [Lesen und Schreiben prüfen](ADMIN.md#5-mit-dem-normalen-pilotkonto-prüfen) | Ein eigener Testkontakt lässt sich speichern und wieder öffnen. |
+| 6 | [Weitere Bearbeiter hinzufügen](ADMIN.md#6-weitere-bearbeiter-oder-zugriff-entziehen) | Nur benannte Mitarbeiter erhalten Zugriff. |
 
-1. Öffnen Sie das [Microsoft 365 Admin Center](https://admin.microsoft.com/) im **eigenen** Mandanten.
-2. Wählen Sie **Einstellungen → Integrierte Apps → Benutzerdefinierte Apps hochladen**.
-3. Wählen Sie den App-Typ aus der Tabelle, laden Sie die Datei hoch und weisen Sie sie zunächst einem Pilotkonto zu. Wiederholen Sie den Schritt, wenn Sie beide Ansichten bereitstellen möchten.
-4. Erteilen Sie die App-Zustimmungen für Ihr Unternehmen. Die App-IDs, Berechtigungen und Schritte stehen in den [Hinweisen für IT-Administratoren](ADMIN.md). Für einen Lesepilot genügt die dort beschriebene Leseeinrichtung.
+### Downloads
 
-Microsoft kann einige Stunden brauchen, bis die App erscheint. Prüfen Sie den Zuweisungsstatus unter **Integrierte Apps** im selben Mandanten. [Microsoft zur Bereitstellung und Wartezeit](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/manage-deployment-of-add-ins)
+| Gewünschte Ansicht | Datei | App-Typ beim Hochladen |
+| --- | --- | --- |
+| Persönliche Kontakte-App in Teams und, sofern vom Host unterstützt, in Outlook | [Microsoft-365-Paket herunterladen](https://raw.githubusercontent.com/kontakt8/kontakte/main/pakete/k8-kontakte-microsoft365.zip) | **Teams-App**; ZIP gepackt lassen |
+| Kontakte rechts neben einer geöffneten Outlook-E-Mail | [Outlook-Manifest herunterladen](https://raw.githubusercontent.com/kontakt8/kontakte/main/pakete/k8-kontakte-outlook.xml) | **Office-Add-In**; XML im Originalformat |
+| Einmalige Einrichtung der Kundenrechte | [PowerShell-Einrichtungsskript](scripts/Initialize-K8Customer.ps1) | Auf dem Admin-PC ausführen; [Anleitung und Vorschau](ADMIN.md#3-die-rechte-für-einen-pilotbenutzer-einrichten) |
 
-## 3. Mit dem Pilotkonto prüfen
+Sie benötigen keinen GitHub-Account, keine Einladung in dieses Repository und kein eigenes Azure-Abonnement. Die Paketversionen und SHA-256-Prüfsummen stehen in [install.json](install.json). Laden Sie die Dateien über die Downloadlinks herunter; speichern Sie keine GitHub-Webseite als ZIP oder XML.
 
-1. Öffnen Sie Teams und suchen Sie unter **Apps** nach **k8 Kontakte**. Im neuen Outlook finden Sie die persönliche App unter **Weitere Apps**, sobald die Zuweisung dort angekommen ist. Für die rechte Ansicht öffnen Sie eine E-Mail im zugewiesenen Postfach und wählen das Add-in im Menü der Nachricht.
-2. Melden Sie sich mit dem zugewiesenen Geschäftskonto an. Prüfen Sie, ob der Organisationsname und die sichtbaren Kontakte zu Ihrem Unternehmen gehören. Mit einem reinen Lesekonto prüfen Sie die Suche.
-3. Wenn Sie Schreiben eingerichtet haben, legen Sie mit dem vorgesehenen Bearbeiter einen eindeutigen Testkontakt an. Ändern Sie den Kontakt, prüfen Sie die Änderung und löschen Sie anschließend nur diesen Testkontakt.
-4. Weisen Sie die App nach erfolgreichem Pilot weiteren Personen zu. Schreibrechte können Sie einzelnen Bearbeitern geben.
+### Wo liegen die Daten?
 
-### Updates und Hilfe
+Die gemeinsamen externen Kontakte liegen in Exchange Online Ihrer Microsoft-365-Organisation. Für die hier beschriebene Kontakte-Grundfunktion benötigen Sie keine eigene SharePoint-Site. Der k8-Dienst stellt die Oberfläche und den Zugriff zentral bereit.
 
-Normale Updates kommen zentral und werden beim nächsten Öffnen geladen. Ändern sich das Microsoft-Paket oder seine Berechtigungen, erhalten Sie einen Hinweis zur nötigen Aktualisierung oder Zustimmung. Azure und die technische Bereitstellung betreibt funktion8. Auf den Geräten der Mitarbeitenden sind keine lokalen Dienste erforderlich.
+Die erweiterte Kontaktakte des derzeit öffentlich ausgelieferten Stands verwendet privaten Azure-Speicher des k8-Dienstes, getrennt nach Mandant und Kontakt. Ein optional eingerichtetes Änderungsjournal verwendet eine geschützte SharePoint-Liste. Dokumentverweise verweisen auf Dateien am jeweiligen Speicherort. Diese Erweiterungen sind nicht Bestandteil der folgenden Grundinstallation und brauchen eine gesonderte Vereinbarung und Einrichtung.
 
-Für die IT gibt es die [Details zu Rollen und Berechtigungen](ADMIN.md) und den [maschinenlesbaren Ablauf](install.json). Für Codex oder einen anderen Assistenten öffnen Sie [AGENTS.md](AGENTS.md). Geben Sie bei einer Störung an, welcher Installationsschritt betroffen ist, ob Teams oder Outlook verwendet wird und welchen Fehler die App anzeigt.
+### Hilfe und Updates
 
-## Lizenz und Nutzungsbedingungen
+Bei Problemen nutzen Sie die Tabelle [Fehler gezielt beheben](ADMIN.md#7-fehler-gezielt-beheben). Melden Sie funktion8 den betroffenen Schritt, Teams oder Outlook, Fehlertext, Zeitpunkt und Mandanten-ID über den vereinbarten privaten Kontaktweg. Kennwörter, Codes, Tokens und Kontaktinhalte gehören nicht in öffentliche GitHub-Issues.
 
-Die Anleitung steht unter **CC BY 4.0**. Für die Installationsdateien gelten die k8-Nutzungsbedingungen für den jeweiligen Kundenmandanten. Die Rechte an der Marke k8 und am Logo bleiben vorbehalten. [Vollständige Lizenz und Nutzungsbedingungen](LICENSE.md)
+Normale Oberflächenupdates kommen zentral beim nächsten Öffnen. Bei geänderten Microsoft-Paketen oder Berechtigungen informiert funktion8 über eine notwendige Aktualisierung. Eine erfolgreiche Einrichtung der Rechte ersetzt den Schreibtest im tatsächlichen Kundenmandanten nicht.
+
+Die Anleitung steht unter CC BY 4.0. Für die Installationsdateien gelten die kundenspezifischen k8-Nutzungsbedingungen. [Lizenz und Nutzungsbedingungen](LICENSE.md) · [Technischer Installationsablauf](install.json) · [Hinweise für Assistenten](AGENTS.md)

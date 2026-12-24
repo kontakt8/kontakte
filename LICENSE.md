@@ -8,7 +8,7 @@ Die von funktion8 stammenden Anleitungstexte in `README.md`, `ADMIN.md` und `AGE
 
 ## Installationsdateien
 
-funktion8 gewährt Kunden und ihren beauftragten IT-Dienstleistern ein einfaches, unentgeltliches Nutzungsrecht an den ZIP- und XML-Dateien im Ordner `pakete/` sowie an `install.json`. Das Recht umfasst den Download, interne Kopien, die Weitergabe an die beauftragten IT-Dienstleister und die Nutzung für Einrichtung und Verwaltung von k8 im jeweiligen Kundenmandanten. Laden Sie die ZIP- und XML-Dateien im Originalformat in Microsoft 365 hoch.
+funktion8 gewährt Kunden und ihren beauftragten IT-Dienstleistern ein einfaches, unentgeltliches Nutzungsrecht an den ZIP- und XML-Dateien im Ordner `pakete/` sowie an `install.json` und am Einrichtungsskript `scripts/Initialize-K8Customer.ps1`. Das Recht umfasst den Download, interne Kopien, die Weitergabe an die beauftragten IT-Dienstleister und die Nutzung für Einrichtung und Verwaltung von k8 im jeweiligen Kundenmandanten. Laden Sie die ZIP- und XML-Dateien im Originalformat in Microsoft 365 hoch.
 
 Für öffentliche Zweitveröffentlichungen, den Weiterverkauf und sonstige Nutzungen ist eine gesonderte Zustimmung von funktion8 erforderlich, soweit diese Nutzungen weder gesetzlich erlaubt noch durch eine andere Lizenz oder die GitHub-Nutzungsbedingungen gestattet sind. Für Bestandteile Dritter gelten deren jeweilige Lizenzen. Der gehostete Dienst wird nach Freischaltung und gemäß den mit dem Kunden vereinbarten Bedingungen bereitgestellt.
 
