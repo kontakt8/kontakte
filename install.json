@@ -210,7 +210,7 @@
   "setup": {
     "file": "scripts/Initialize-K8Customer.ps1",
     "downloadUrl": "https://raw.githubusercontent.com/kontakt8/kontakte/main/scripts/Initialize-K8Customer.ps1",
-    "sha256": "b65ab32b33cdfb5cea41865e18406bc694538ec60b5a9de13d4da671b3102cc6",
+    "sha256": "bf14b8eda432ddee3e333b3d8b45b7204bae7ed11c04b58e806458a098adc9ba",
     "powershellMinimumVersion": "7.4",
     "exchangeModuleMinimumVersion": "3.11.1",
     "defaultMode": "preview",

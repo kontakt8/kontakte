@@ -4,6 +4,12 @@ Gehen Sie die Schritte von oben nach unten durch. Die Einrichtung beginnt mit **
 
 Diese Anleitung beschreibt die öffentlich ausgelieferten Microsoft-365-Pakete und den am 24.12.2026 geprüften produktiven Exchange-Anwendungszugriff. **Schreibrechte bestehen aus drei Teilen:** funktion8 gibt den Mandanten frei; Ihr Admin berechtigt die k8-Anwendung für Exchange; der vorgesehene Mitarbeiter erhält `GAL.Editor`. Die App-Zuweisung in Teams/Outlook kommt zusätzlich dazu.
 
+## Korrektur des Einrichtungsskripts
+
+Die Mandantenpruefung verwendet die Mandanten-ID und das Administratorkonto aller verbundenen Exchange-Sitzungen; die nicht verlaesslich gelieferte Eigenschaft `ExternalDirectoryOrganizationId` wird nicht mehr vorausgesetzt. `New-MailContact` und `Remove-MailContact` werden aus `Mail Recipient Creation` abgeleitet.
+
+Wenn Sie bereits eine aeltere Datei heruntergeladen haben, laden Sie das Skript mit Schritt 3.1 erneut und pruefen Sie die aktuelle Pruefsumme. Starten Sie danach in einem frischen PowerShell-7-Fenster wieder mit der Vorschau (Schritt 3.2). Bei abweichenden Bestandsrollen bleibt das Skript stehen; keine Rollen auf Verdacht loeschen.
+
 ## 1. Die drei Angaben bereitlegen
 
 Öffnen Sie [Microsoft Entra](https://entra.microsoft.com/) mit dem Kundenadmin. Prüfen Sie oben rechts, dass Ihre eigene Organisation ausgewählt ist. Unter **Entra ID → Übersicht** kopieren Sie die **Mandanten-ID**. Diese besteht aus fünf Gruppen von Buchstaben/Ziffern, getrennt durch Bindestriche. Verwenden Sie nicht die Abonnement-ID aus Azure.

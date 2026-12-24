@@ -27,11 +27,11 @@ $roleSpecs = @(
         'Get-MailContact'=@('Identity','Filter','ResultSize');
         'Get-Contact'=@('Identity','ResultSize');
         'Set-Contact'=@('Identity','DisplayName','FirstName','LastName','Company','Department','Title','Phone','MobilePhone','StreetAddress','City','StateOrProvince','PostalCode','CountryOrRegion');
-        'Set-MailContact'=@('Identity','ExternalEmailAddress');
-        'Remove-MailContact'=@('Identity','Confirm')
+        'Set-MailContact'=@('Identity','ExternalEmailAddress')
     }},
     @{Name='k8-Kontakte-v1-Anlegen'; Parent='Mail Recipient Creation'; Commands=@{
-        'New-MailContact'=@('Name','DisplayName','FirstName','LastName','ExternalEmailAddress')
+        'New-MailContact'=@('Name','DisplayName','FirstName','LastName','ExternalEmailAddress');
+        'Remove-MailContact'=@('Identity','Confirm')
     }},
     @{Name='k8-Kontakte-v1-Domaenen'; Parent='View-Only Configuration'; Commands=@{
         'Get-AcceptedDomain'=@()
@@ -127,8 +127,8 @@ try {
     $exchangeConnected=$true
     $connections=@(Get-ConnectionInformation|Where-Object {$_.State -eq 'Connected'})
     if(!$connections.Count -or @($connections|Where-Object {$_.TenantID -ine [string]$TenantId -or $_.UserPrincipalName -ine $AdminUpn}).Count){throw 'Falsche oder zusaetzliche Exchange-Sitzung. Frisches PowerShell-Fenster verwenden.'}
-    $org=Get-OrganizationConfig
-    if([string]$org.ExternalDirectoryOrganizationId -ine [string]$TenantId){throw 'Exchange-Organisation stimmt nicht mit der Mandanten-ID ueberein.'}
+    # Every connected Exchange session must match the tenant and admin above.
+    # ExternalDirectoryOrganizationId is not consistently returned by Get-OrganizationConfig.
     $initialDomain=@(Get-AcceptedDomain|Where-Object {([string]$_.DomainName) -like '*.onmicrosoft.com'}|Select-Object -ExpandProperty DomainName|ForEach-Object {[string]$_})
     $frontend=FindSp $frontendId; $api=FindSp $apiId
     $graph=FindSp $graphId; $exchange=FindSp $exchangeId

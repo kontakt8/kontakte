@@ -4,6 +4,7 @@ $ErrorActionPreference='Stop'
 $script:checks=0
 $script:writes=@()
 $script:badTenant=$false
+$script:badExchangeTenant=$false
 $script:extraRoleEntry=$false
 $script:badGroup=$false
 $script:grantMode='existing-user'
@@ -28,8 +29,8 @@ function Disconnect-MgGraph {param($ErrorAction)}
 function Get-MgContext {[pscustomobject]@{TenantId=if($script:badTenant){'wrong-tenant'}else{$fixtureTenant};Account=$fixtureAdmin;AuthType='Delegated'}}
 function Connect-ExchangeOnline {param($UserPrincipalName,$ShowBanner)}
 function Disconnect-ExchangeOnline {param($Confirm,$ErrorAction)}
-function Get-ConnectionInformation {[pscustomobject]@{State='Connected';TenantID=$fixtureTenant;UserPrincipalName=$fixtureAdmin}}
-function Get-OrganizationConfig {[pscustomobject]@{ExternalDirectoryOrganizationId=$fixtureTenant}}
+function Get-ConnectionInformation {[pscustomobject]@{State='Connected';TenantID=if($script:badExchangeTenant){'wrong-tenant'}else{$fixtureTenant};UserPrincipalName=$fixtureAdmin}}
+function Get-OrganizationConfig {throw 'Installer must not require organization properties for tenant validation'}
 function Get-AcceptedDomain {[pscustomobject]@{DomainName='fixture.onmicrosoft.com'}}
 function Get-ManagementRoleEntry {
     param($Identity)
@@ -39,7 +40,14 @@ function Get-ManagementRoleEntry {
         return
     }
     $spec=@($roleSpecs|Where-Object {$_.Parent -eq $name -or $_.Name -eq $name})[0]
-    foreach($key in $spec.Commands.Keys){if($command -eq '*' -or $command -eq $key){[pscustomobject]@{Name=$key;Parameters=@($spec.Commands[$key]|Where-Object {$_ -ne 'Confirm'})}}}
+    # Independent parent-role membership detects incorrect installer mappings.
+    $parentCommands=@{
+        'Mail Recipients'=@('Get-MailContact','Get-Contact','Set-Contact','Set-MailContact')
+        'Mail Recipient Creation'=@('New-MailContact','Remove-MailContact')
+        'View-Only Configuration'=@('Get-AcceptedDomain')
+    }
+    $keys=if($parentCommands.ContainsKey($name)){$parentCommands[$name]}else{$spec.Commands.Keys}
+    foreach($key in $keys){if($command -eq '*' -or $command -eq $key){[pscustomobject]@{Name=$key;Parameters=@($spec.Commands[$key]|Where-Object {$_ -ne 'Confirm'})}}}
     if($script:extraRoleEntry -and $name -like 'k8-*' -and $command -eq '*'){[pscustomobject]@{Name='Set-Mailbox';Parameters=@('Identity')}}
 }
 function Get-ManagementRole {foreach($name in $script:customEntries.Keys){[pscustomobject]@{Name=$name}}}
@@ -103,6 +111,10 @@ function Invoke-MgGraphRequest {
 $scriptFile=Join-Path $PSScriptRoot '../scripts/Initialize-K8Customer.ps1'
 . $scriptFile -TenantId $fixtureTenant -AdminUpn $fixtureAdmin -EditorUpn $fixtureEditor
 Assert ($script:writes.Count -eq 0) 'Preview issued a write'
+$script:badExchangeTenant=$true
+MustFail {. $scriptFile -TenantId $fixtureTenant -AdminUpn $fixtureAdmin -EditorUpn $fixtureEditor -Apply} 'Falsche oder zusaetzliche Exchange-Sitzung'
+$script:badExchangeTenant=$false
+Assert ($script:writes.Count -eq 0) 'Wrong Exchange tenant issued a write'
 $script:badTenant=$true
 MustFail {. $scriptFile -TenantId $fixtureTenant -AdminUpn $fixtureAdmin -EditorUpn $fixtureEditor} 'Falsche Microsoft-Graph-Anmeldung'
 $script:badTenant=$false
