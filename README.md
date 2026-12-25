@@ -8,7 +8,7 @@
 
 Die zusätzliche Azure-Oberfläche und die alten ZIP-/XML-Installationswege sind abgelöst. Die Oberfläche bleibt im eigenen SharePoint; die Kontakt-API wird weiterhin vom Anbieter betrieben. Sie benötigen keinen GitHub-Account und kein eigenes Azure-Abonnement. Lokale Windows-Adminrechte reichen für die Mandanteninstallation nicht.
 
-**Prüfstatus:** 1.0.26.0 ist gebaut; 137 lokale Tests bestanden. Liveabnahme dieses SPFx-Stands in Outlook und Teams noch offen. Keine bestätigte Installation oder Abnahme bei Seufert-Funk.
+**Prüfstatus:** 1.0.26.0 ist gebaut; 137 lokale Tests bestanden. Installation aus GitHub sowie Firmenkontakte und Updatebutton bei funktion8 in Outlook Web und Teams Web erfolgreich geprüft; [Prüfnachweis](spfx-validation.json). Keine bestätigte Installation oder Abnahme bei Seufert-Funk.
 
 **Updates:** Der Button „Nach neuer Version suchen“ prüft GitHub und den eigenen SharePoint-Stand. Ein neueres Paket muss der jeweilige Kundenadmin im eigenen Mandanten bereitstellen. Bereits bereitgestellte Oberflächenupdates kann der Benutzer durch Neuladen übernehmen. Ein Update bei funktion8 aktualisiert keine Kundenmandanten.
 

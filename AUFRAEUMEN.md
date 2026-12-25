@@ -4,6 +4,8 @@ Diese Anleitung richtet sich an den Microsoft-365-Administrator von Seufert-Funk
 
 **Ziel:** Es bleibt die Kontakte-SPFx-App im eigenen SharePoint. Die zusätzlich bereitgestellten Azure-Oberflächen werden entfernt. Eine alte SPFx-Version wird durch das neue GitHub-Paket ersetzt.
 
+Die zusätzliche Anbieteroberfläche unter `/saas/` ist stillgelegt; ihre 38 statischen Dateien sind entfernt. Alte Links dorthin können deshalb „nicht gefunden“ anzeigen. Das ist kein Grund, diese alte App erneut zu installieren. Verwenden Sie nach der Bereinigung die SPFx-App im eigenen SharePoint.
+
 ## 1. Die Einträge unterscheiden
 
 App-Namen allein reichen nicht; sie können mehrfach vorkommen. Vergleichen Sie die App-/Manifest-ID in den Details des Verwaltungsportals. Bei Graph-Abfragen ist die Manifest-ID `externalId`; die interne Katalog-ID `id` ist etwas anderes und wird nicht zwischen Mandanten kopiert.
@@ -12,6 +14,7 @@ App-Namen allein reichen nicht; sie können mehrfach vorkommen. Vergleichen Sie 
 | --- | --- | --- |
 | Zusätzliche Azure-App, meist **k8 Kontakte** | Teams-/M365-Manifest-ID **`d281510c-5077-470b-a73f-961a82b32062`**; Startadresse endet auf `/saas/personal.html` | Aus Benutzerinstallation und Organisationskatalog entfernen, falls vorhanden. |
 | Zusätzliches Outlook-Mail-Add-In, meist **k8 Kontakte** | Office-Add-In-ID **`48233aea-59de-4780-9024-c9d85af10678`**; Startadresse endet auf `/saas/mail.html` | Aus der zentralen Office-Add-In-Bereitstellung entfernen, falls vorhanden. Dies ist das rechte Zusatzfenster bei einer E-Mail. |
+| Älteres separates Outlook-Mail-Add-In **funktion8 Kontakte/Firmenadressbuch** | Office-Add-In-ID **`cf04ae40-cc9c-42af-b390-13a8444ca878`**; älterer Einstieg `/outlook/taskpane` | Ebenfalls nach Schritt 3 entfernen, falls vorhanden. Dieser separate E-Mail-Aufgabenbereich ist nicht die SPFx-App. Bei funktion8 war zuletzt Version 1.1.9.0 installiert. |
 | **Kontakte/Firmenadressbuch als SPFx** | SharePoint-Lösungs-ID **`89e91a9e-9dab-41bb-be87-d8b4fed73fe3`**; Komponenten-ID **`e0a27dbd-1352-45a5-aa40-8a4f4a53174a`** | Behalten und durch `firmenadressbuch.sppkg` aus GitHub aktualisieren. |
 | Teams-/Outlook-Eintrag der SPFx-App | Manifest-ID **`74a38712-b342-4f96-8702-54c563656933`**; Startadresse im eigenen `*.sharepoint.com` | Behalten und mit dem SharePoint-Paket synchronisieren. |
 | **GAL Desk funktion8**, die Kontakt-API | Entra-Anwendungs-ID **`90a1065f-11e3-455d-be51-b147bb3bc4d1`** | Behalten. Diese Anwendung wird auch für SPFx gebraucht. |
@@ -27,12 +30,14 @@ Die beiden alten Azure-Oberflächen beginnen mit `https://stgaldeskfunktion8api.
 5. Entfernen Sie einen noch vorhandenen Pin dieser alten App aus der betroffenen App-Einrichtungsrichtlinie, ohne andere App-Pins zu ändern.
 6. Der Pilot öffnet **Teams → Apps → Ihre Apps verwalten** bzw. das Kontextmenü des alten App-Symbols und wählt für diesen alten Eintrag **Deinstallieren**. In Outlook unter **Apps → Apps verwalten/Ihre Apps** ebenfalls einen noch vorhandenen persönlich installierten alten Eintrag entfernen. Nach zentraler Entfernung kann der Eintrag zunächst noch sichtbar sein; den Host schließen und erneut öffnen.
 
+**Meldung „vom Administrator vorinstalliert“ / `explicitly preinstalled by the tenant admin`:** Der normale Benutzer kann diese Zuweisung nicht selbst entfernen. Zuerst muss der Admin die zentrale Bereitstellung des exakt identifizierten Alt-Eintrags entfernen. Danach erneut prüfen; keine Berechtigungen erweitern und nicht die neue SPFx-App deinstallieren.
+
 Nur ein Symbol zu lösen oder das App-Fenster zu schließen entfernt die zentrale Bereitstellung nicht. Es sind Organisationskatalog und betroffene Benutzeransichten zu prüfen.
 
 ## 3. Altes zusätzliches Outlook-Mail-Add-In entfernen
 
 1. Öffnen Sie [Microsoft 365 Admin Center](https://admin.microsoft.com/) → **Einstellungen → Integrierte Apps**. Je nach Portal finden Sie ältere Office-Add-Ins über den Link **Add-Ins**.
-2. Öffnen Sie das k8-Kontakte-Office-Add-In und prüfen Sie die ID `48233aea-59de-4780-9024-c9d85af10678`. Es stammt aus der früheren Datei `k8-kontakte-outlook.xml`.
+2. Öffnen Sie das k8-Kontakte-Office-Add-In und prüfen Sie die ID `48233aea-59de-4780-9024-c9d85af10678`. Es stammt aus der früheren Datei `k8-kontakte-outlook.xml`. Prüfen Sie zusätzlich, ob der ältere separate Aufgabenbereich **funktion8 Kontakte/Firmenadressbuch**, ID `cf04ae40-cc9c-42af-b390-13a8444ca878`, vorhanden ist. Führen Sie die folgenden Schritte für jeden tatsächlich vorhandenen dieser beiden Alt-Einträge aus.
 3. Wählen Sie für genau dieses Add-In **Entfernen** und bestätigen Sie die Entfernung der Bereitstellung.
 4. Wurde es zusätzlich vom Benutzer selbst installiert, entfernt dieser es in Outlook über **Apps → Apps verwalten/Weitere Apps → Meine Add-Ins**. Die Bezeichnung hängt vom Outlook-Host ab. Entfernen Sie nur das Add-In mit der bestätigten ID.
 5. Outlook schließen und erneut öffnen. Das alte Azure-Mail-Zusatzfenster soll nicht mehr angeboten werden. Die neue SPFx-App ist die eigenständige Kontakte-Ansicht und ersetzt nicht die Outlook-eigene Personenansicht.
@@ -51,7 +56,7 @@ Fahren Sie mit [SPFX-ADMIN.md](SPFX-ADMIN.md) fort. Laden Sie das dort verlinkte
 
 ## 6. Ergebnis kontrollieren
 
-- Die beiden Alt-IDs stehen nicht mehr als bereitgestellte Zusatz-Apps im Kundenmandanten. Falls sie nie installiert waren: intern „nicht vorhanden“ festhalten, nicht nachinstallieren.
+- Die drei Alt-IDs aus Schritt 1 stehen nicht mehr als bereitgestellte Zusatz-Apps im Kundenmandanten. Falls sie nie installiert waren: intern „nicht vorhanden“ festhalten, nicht nachinstallieren.
 - In Teams und Outlook gibt es für diese Bereitstellung nur noch den vorgesehenen Kontakte-SPFx-Einstieg mit Manifest-ID `74a38712-b342-4f96-8702-54c563656933`.
 - SharePoint zeigt Version **1.0.26.0**; die Oberfläche öffnet aus dem eigenen SharePoint, lädt die erwarteten Kontakte und bietet **Nach neuer Version suchen**.
 - Beide Hosts separat prüfen. „Deinstallation abgeschlossen“, „neu installiert“, „Kontakte geladen“ und „Updatecheck erfolgreich“ sind unterschiedliche Prüfschritte.

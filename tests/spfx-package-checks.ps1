@@ -26,6 +26,6 @@ $null=[Management.Automation.Language.Parser]::ParseFile($scriptPath,[ref]$token
 if($errors.Count){throw 'Setup-Syntaxfehler'}
 if((Get-Content $scriptPath -Raw) -match '\$frontend'){throw 'Veraltetes Azure-Frontend im SPFx-Setup'}
 $upgrade=Get-Content (Join-Path $root 'client-upgrade.json') -Raw|ConvertFrom-Json
-if($upgrade.cleanup.obsoleteApps.Count -ne 2 -or $upgrade.cleanup.keepSolutionId -ne $catalog.solutionId){throw 'Unvollstaendige Bereinigung'}
+if($upgrade.cleanup.obsoleteApps.Count -ne 3 -or $upgrade.cleanup.keepSolutionId -ne $catalog.solutionId){throw 'Unvollstaendige Bereinigung'}
 foreach($doc in @('README.md','SPFX-ADMIN.md','AUFRAEUMEN.md','UPGRADE.md','AGENTS.md')){if(!(Test-Path (Join-Path $root $doc))){throw "Anleitung fehlt: $doc"}}
 Write-Output 'SPFx-Pruefung bestanden: Paket, Versionen, Identitaeten, Mandantenneutralitaet, Setup-Pruefsumme/Syntax und Bereinigungsablauf.'

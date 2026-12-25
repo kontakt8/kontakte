@@ -2,7 +2,7 @@
 
 Diese Anleitung gilt gleichermaßen für funktion8 und Seufert-Funk. **Die Oberfläche läuft als SPFx-App im eigenen SharePoint-Online-Mandanten.** Jede Organisation installiert dasselbe GitHub-Paket selbst. Ein Update bei funktion8 aktualisiert keine Kundeninstallation.
 
-**Aktueller Paketstand: 1.0.26.0.** Build und 137 lokale Tests sind bestanden. Die abschließenden Liveprüfungen in Outlook und Teams stehen für diesen Stand noch aus. Das ist eine Pilotbereitstellung, keine bestätigte Kundenabnahme.
+**Aktueller Paketstand: 1.0.26.0.** Build und 137 lokale Tests sind bestanden. Die Installation aus dem GitHub-Download sowie das Laden der Firmenkontakte und der Updatecheck wurden bei funktion8 in Outlook Web und Teams Web erfolgreich geprüft. Das ist eine Pilotbereitstellung, keine bestätigte Kundenabnahme. Ein vollständiger neuer Schreibtest ist damit nicht behauptet. [Maschinenlesbarer Prüfnachweis](spfx-validation.json).
 
 ## 1. Organisation und Rechte prüfen
 
@@ -99,6 +99,10 @@ SPFx verwendet hierfür SharePoints gemeinsamen Erweiterungsclient. Diese Zustim
 Falls `GAL Desk funktion8` fehlt: zuerst die API-Unternehmensanwendung mit Schritt 3 einrichten und danach Paketbereitstellung/API-Zugriff erneut prüfen. Keine ähnlich benannte Ressource auf Verdacht freigeben.
 
 Lassen Sie funktion8 die **tatsächliche Anwendungs-ID des SharePoint-Erweiterungsclients** aus Ihrem Mandanten bestätigen und im bestehenden Kontakt-API-Vertrauenssatz ergänzen. Der Entra-Anzeigename lautet `SharePoint Online Web Client Extensibility`; die Anwendungs-ID ist nicht seine Objekt-ID. Der Kunde braucht dafür keine Zugangsdaten des Anbieters. Bestehende vertrauenswürdige Clients bleiben erhalten. Ohne diese serverseitige Freigabe kann die Oberfläche installiert sein, während der API-Zugriff abgewiesen wird.
+
+Teilen Sie funktion8 dafür zusätzlich die **eigene SharePoint-Hauptadresse** mit, zum Beispiel `https://ihreorganisation.sharepoint.com` (aus dem eigenen Mandanten ablesen, nicht raten). Lassen Sie ausdrücklich bestätigen, dass auch dieser Browser-Ursprung für den Kontaktdienst freigegeben ist. Nur die Microsoft-Zustimmungen reichen für den API-Zugriff nicht.
+
+**Anbieterseitige Prüfung für funktion8:** Den tatsächlichen Kunden-Ursprung sowohl in Azure-Functions-CORS als auch in der erlaubten Ursprungsliste des API-Dienstes berücksichtigen. Für den nativen SPFx-Zugriff muss die eigene Kunden-Mandanten-ID über die reguläre Mandantenkonfiguration auf die richtige Exchange-Organisation auflösbar sein; eine bloße Freischaltung des früheren SaaS-Einstiegs ersetzt diese Konfiguration nicht. Mandant, Rolle und Kontingent weiterhin serverseitig prüfen. Keine Wildcard-Freigabe anstelle des konkreten Kunden-Ursprungs setzen. Bei einer fehlenden Freigabe ist die Kundeninstallation noch nicht vollständig.
 
 ## 7. Teams und Outlook bereitstellen
 

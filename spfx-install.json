@@ -9,12 +9,13 @@
   "release": {
     "version": "1.0.26.0",
     "tag": "spfx-v1.0.26.0",
-    "validationStatus": "pilot-acceptance-pending",
+    "validationStatus": "provider-host-checks-passed-customer-acceptance-pending",
     "localTests": 137,
     "hostAcceptance": {
-      "outlook": "pending",
-      "teams": "pending"
-    }
+      "outlook": "provider-pilot-passed",
+      "teams": "provider-pilot-passed"
+    },
+    "validationEvidence": "spfx-validation.json"
   },
   "package": {
     "fileName": "firmenadressbuch.sppkg",
@@ -44,7 +45,14 @@
       "Contacts.ReadWrite"
     ],
     "providerActivationRequired": true,
-    "providerMustTrustActualSpfxClient": true
+    "providerMustTrustActualSpfxClient": true,
+    "customerSharePointOriginRequired": true,
+    "providerMustVerify": [
+      "native-SPFx-tenant-route-to-own-Exchange-organization",
+      "customer-SharePoint-origin-in-Azure-CORS-and-server-allowlist",
+      "actual-SPFx-client-appId-trusted",
+      "tenant-entitlement-and-pilot-role"
+    ]
   },
   "installScope": "each-customer-tenant-separately",
   "installFrom": "github-release-only-including-provider-pilot",
@@ -53,6 +61,11 @@
       "id": "identify-tenant",
       "actor": "customer-admin",
       "action": "Confirm own tenant, SharePoint admin, global admin and named pilot account."
+    },
+    {
+      "id": "cleanup",
+      "actor": "customer-admin",
+      "action": "Remove obsolete extra Azure app identified in cleanup. SPFx older versions are replaced in place; do not delete the SPFx solution or contacts."
     },
     {
       "id": "service-setup",
@@ -88,11 +101,6 @@
       "id": "host-acceptance",
       "actor": "pilot-user",
       "action": "Open Kontakte in Teams Web and Outlook Web, verify own SharePoint frame, running version, contacts and update button. Save/reopen/delete one authorized synthetic contact."
-    },
-    {
-      "id": "cleanup",
-      "actor": "customer-admin",
-      "action": "Remove obsolete extra Azure app identified in cleanup. SPFx older versions are replaced in place; do not delete the SPFx solution or contacts."
     }
   ],
   "update": {
@@ -124,6 +132,16 @@
           "https://admin.microsoft.com/"
         ],
         "action": "Remove Integrated apps/Add-ins deployment and any personal Outlook add-in only when identity matches. Skip absent apps."
+      },
+      {
+        "manifestId": "cf04ae40-cc9c-42af-b390-13a8444ca878",
+        "type": "legacy-office-mail-add-in",
+        "displayName": "funktion8 Kontakte",
+        "launchPath": "/outlook/taskpane",
+        "portals": [
+          "https://admin.microsoft.com/"
+        ],
+        "action": "Remove this separate legacy mail taskpane if installed. It is not the SPFx solution. Remove central deployment before a mandatory personal installation."
       }
     ],
     "keepSolutionId": "89e91a9e-9dab-41bb-be87-d8b4fed73fe3",
