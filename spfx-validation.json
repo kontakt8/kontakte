@@ -1,0 +1,36 @@
+{
+  "scope": "provider-pilot-only",
+  "version": "1.0.26.0",
+  "newContactWriteTestVerified": false,
+  "sharePointDeploymentVerified": true,
+  "customerAcceptanceVerified": false,
+  "reloadToFutureVersionTestVerified": false,
+  "cleanup": {
+    "legacyOfficeCf04Removed": true,
+    "obsoleteOffice482NotPresentInOrganizationCatalog": true,
+    "obsoleteAzureCatalogRemoved": true,
+    "customerCleanupVerified": false
+  },
+  "schemaVersion": 1,
+  "hostChecks": [
+    {
+      "contactsLoaded": true,
+      "version": "1.0.26.0",
+      "host": "outlook",
+      "checkedUtc": "2026-12-25T14:55:10.1589381Z",
+      "versionCheckSucceeded": true,
+      "updateButtonVisible": true
+    },
+    {
+      "contactsLoaded": true,
+      "version": "1.0.26.0",
+      "host": "teams",
+      "checkedUtc": "2026-12-25T14:57:15.70517Z",
+      "versionCheckSucceeded": true,
+      "updateButtonVisible": true
+    }
+  ],
+  "installationFromGitHubVerified": true,
+  "source": "https://github.com/kontakt8/kontakte/releases/download/spfx-v1.0.26.0/firmenadressbuch.sppkg",
+  "sha256": "41f514a526906f7b8cd865e2ad0e570b709a28465caaa3359567ef8592514399"
+}

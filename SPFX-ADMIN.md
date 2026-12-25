@@ -2,7 +2,7 @@
 
 Diese Anleitung gilt gleichermaßen für funktion8 und Seufert-Funk. **Die Oberfläche läuft als SPFx-App im eigenen SharePoint-Online-Mandanten.** Jede Organisation installiert dasselbe GitHub-Paket selbst. Ein Update bei funktion8 aktualisiert keine Kundeninstallation.
 
-**Aktueller Paketstand: 1.0.26.0.** Build und 137 lokale Tests sind bestanden. Die abschließenden Liveprüfungen in Outlook und Teams stehen für diesen Stand noch aus. Das ist eine Pilotbereitstellung, keine bestätigte Kundenabnahme.
+**Aktueller Paketstand: 1.0.26.0.** Build und 137 lokale Tests sind bestanden. Die Installation aus dem GitHub-Download sowie das Laden der Firmenkontakte und der Updatecheck wurden bei funktion8 in Outlook Web und Teams Web erfolgreich geprüft. Das ist eine Pilotbereitstellung, keine bestätigte Kundenabnahme. Ein vollständiger neuer Schreibtest ist damit nicht behauptet. [Maschinenlesbarer Prüfnachweis](spfx-validation.json).
 
 ## 1. Organisation und Rechte prüfen
 
