@@ -9,7 +9,9 @@
     "legacyOfficeCf04Removed": true,
     "obsoleteOffice482NotPresentInOrganizationCatalog": true,
     "obsoleteAzureCatalogRemoved": true,
-    "customerCleanupVerified": false
+    "customerCleanupVerified": false,
+    "retiredStaticUiFilesDeleted": 38,
+    "remainingFilesUnderSaasPrefix": 0
   },
   "schemaVersion": 1,
   "hostChecks": [

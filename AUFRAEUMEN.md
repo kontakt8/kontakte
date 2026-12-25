@@ -4,6 +4,8 @@ Diese Anleitung richtet sich an den Microsoft-365-Administrator von Seufert-Funk
 
 **Ziel:** Es bleibt die Kontakte-SPFx-App im eigenen SharePoint. Die zusätzlich bereitgestellten Azure-Oberflächen werden entfernt. Eine alte SPFx-Version wird durch das neue GitHub-Paket ersetzt.
 
+Die zusätzliche Anbieteroberfläche unter `/saas/` ist stillgelegt; ihre 38 statischen Dateien sind entfernt. Alte Links dorthin können deshalb „nicht gefunden“ anzeigen. Das ist kein Grund, diese alte App erneut zu installieren. Verwenden Sie nach der Bereinigung die SPFx-App im eigenen SharePoint.
+
 ## 1. Die Einträge unterscheiden
 
 App-Namen allein reichen nicht; sie können mehrfach vorkommen. Vergleichen Sie die App-/Manifest-ID in den Details des Verwaltungsportals. Bei Graph-Abfragen ist die Manifest-ID `externalId`; die interne Katalog-ID `id` ist etwas anderes und wird nicht zwischen Mandanten kopiert.
