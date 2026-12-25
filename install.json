@@ -146,12 +146,17 @@
   ],
   "updates": {
     "normalRelease": "central-web-on-next-open",
-    "manifestChange": "customer-admin-package-update-if-required"
+    "manifestChange": "customer-admin-package-update-if-required",
+    "minimumUiVersionWithUpdateButton": "1.0.24.0",
+    "upgradeFlowFile": "client-upgrade.json",
+    "upgradeFlowUrl": "https://raw.githubusercontent.com/kontakt8/kontakte/main/client-upgrade.json",
+    "upgradeGuideUrl": "https://github.com/kontakt8/kontakte/blob/main/UPGRADE.md"
   },
   "documentation": {
     "customer": "README.md",
     "administrators": "ADMIN.md",
-    "agent": "AGENTS.md"
+    "agent": "AGENTS.md",
+    "upgrade": "UPGRADE.md"
   },
   "applications": {
     "frontend": {

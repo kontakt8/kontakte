@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "kind": "kontakt8.client-upgrade",
+  "language": "de",
+  "product": "k8",
+  "executionMode": "guided-no-auto-apply",
+  "purpose": "Bestehende Clients ohne Updatebutton kontrolliert zur zentralen Oberfläche mit Updatebutton überführen.",
+  "target": {
+    "minimumUiVersion": "1.0.24.0",
+    "versionUrl": "https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/version.json",
+    "personalEntryUrl": "https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/personal.html",
+    "mailEntryUrl": "https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/mail.html",
+    "personalManifestId": "d281510c-5077-470b-a73f-961a82b32062",
+    "mailManifestId": "48233aea-59de-4780-9024-c9d85af10678",
+    "installationCatalog": "https://raw.githubusercontent.com/kontakt8/kontakte/main/install.json",
+    "installationGuide": "https://github.com/kontakt8/kontakte/blob/main/ADMIN.md",
+    "buttonText": "Nach neuer Version suchen",
+    "applyButtonText": "Jetzt aktualisieren",
+    "scope": "hosted-ui-only",
+    "updatesInstallerScript": false,
+    "updatesMicrosoftPermissions": false,
+    "updatesMicrosoftAppPackage": false
+  },
+  "requiredInputs": ["customerTenantId", "pilotUserPrincipalName", "host", "observedEntryKind"],
+  "hostValues": ["outlook-personal", "outlook-mail-pane", "teams-personal"],
+  "entryKindValues": ["saas", "sharepoint-spfx", "unknown"],
+  "detection": {
+    "inspect": ["signed-in-account", "customer-tenant", "assigned-manifest-id", "actual-frame-url", "displayed-ui-version", "unsaved-edits"],
+    "rules": [
+      {"entryKind": "saas", "origin": "https://stgaldeskfunktion8api.z1.web.core.windows.net", "paths": ["/saas/personal.html", "/saas/mail.html"], "next": "saas-reload"},
+      {"entryKind": "sharepoint-spfx", "path": "/_layouts/15/teamshostedapp.aspx", "next": "legacy-admin-pilot"},
+      {"entryKind": "unknown", "next": "stop-and-identify"}
+    ],
+    "doNotInferFrom": ["display-name-alone", "package-version-alone", "button-absence-alone"],
+    "note": "Eine Manifest-/Paketversion ist nicht die Oberflächenversion. Eine SPFx-App 1.0.23.0 wechselt durch Neuladen nicht automatisch zur SaaS-App."
+  },
+  "steps": [
+    {
+      "id": "saas-reload",
+      "actor": "pilot-user",
+      "whenEntryKind": "saas",
+      "actions": ["save-or-discard-own-edits", "wait-for-pending-writes", "close-app-view", "reopen-same-assigned-app-in-same-host-and-tenant"],
+      "doNot": ["click-contact-refresh-as-app-update", "reinstall-package-for-ui-only-update", "run-installer-as-ui-update"],
+      "success": "Updatebutton ist sichtbar und die geladene Oberfläche entspricht dem zentral veröffentlichten Stand.",
+      "onSuccess": "verify-update",
+      "onFailure": "saas-cache-retry"
+    },
+    {
+      "id": "saas-cache-retry",
+      "actor": "pilot-user",
+      "actions": ["finish-open-edits", "reload-host-browser-tab-once", "reopen-correct-assigned-app", "inspect-actual-frame-url-and-version-again"],
+      "webClientShortcut": "Ctrl+Shift+R",
+      "maxAttempts": 1,
+      "doNot": ["delete-browser-profile", "clear-authentication-cookies", "switch-microsoft-account", "uninstall-app-before-diagnosis"],
+      "onSuccess": "verify-update",
+      "onFailure": "stop-and-identify"
+    },
+    {
+      "id": "legacy-admin-pilot",
+      "actor": "customer-m365-admin",
+      "whenEntryKind": "sharepoint-spfx",
+      "requires": ["explicit-customer-authorization", "correct-tenant-confirmed", "named-pilot", "existing-app-and-data-inventory"],
+      "portal": "https://admin.microsoft.com/",
+      "portalPath": ["Einstellungen", "Integrierte Apps", "Benutzerdefinierte Apps hochladen"],
+      "actions": ["download-target-package-from-installation-catalog", "verify-package-sha256", "inspect-manifest-id-and-content-url", "upload-as-correct-package-type", "assign-only-named-pilot", "follow-admin-guide-for-required-consent-and-pilot-role", "confirm-provider-activation-and-exchange-binding", "wait-for-host-assignment", "open-target-app-by-verified-manifest-id"],
+      "packageSelection": {
+        "teams-personal": {"catalogPackageId": "personal-app", "uploadType": "Teams-App"},
+        "outlook-personal": {"catalogPackageId": "personal-app", "uploadType": "Teams-App", "requiresHostSupport": true},
+        "outlook-mail-pane": {"catalogPackageId": "outlook-mail-add-in", "uploadType": "Office-Add-In"}
+      },
+      "doNot": ["overwrite-different-app-by-display-name", "assign-all-users-during-pilot", "remove-legacy-app-before-acceptance", "delete-or-copy-customer-business-data", "claim-feature-or-data-parity-from-shared-exchange-contacts-alone"],
+      "success": "Der Pilot öffnet im Zielhost den zentralen SaaS-Einstieg mit Updatebutton. Die alte SPFx-Installation bleibt bis zur Abnahme erhalten.",
+      "onSuccess": "verify-update",
+      "onFailure": "stop-and-identify"
+    },
+    {
+      "id": "verify-update",
+      "actor": "pilot-user",
+      "actions": ["confirm-own-account-and-tenant", "confirm-target-frame-url", "locate-exact-update-button", "click-update-check", "record-result-per-host"],
+      "expectedResults": {
+        "current": "Sie verwenden bereits die aktuelle Version …",
+        "available": "Version … ist verfügbar. Der Button Jetzt aktualisieren wird angeboten.",
+        "unreachable": "Versionsprüfung meldet einen Fehler; kein erfolgreicher Versionsnachweis."
+      },
+      "whenAvailable": ["finish-open-edits", "wait-for-pending-writes", "click-apply-button", "confirm-host-and-tenant-preserved", "repeat-update-check"],
+      "versionRequest": {"method": "GET", "cache": "no-store", "credentials": "omit", "redirect": "error", "timeoutMs": 15000},
+      "successRequires": ["button-visible-in-actual-host", "successful-version-response", "current-state-after-reload-if-required"],
+      "onSuccess": "accept-client",
+      "onFailure": "stop-and-identify"
+    },
+    {
+      "id": "accept-client",
+      "actor": "customer-admin-and-pilot",
+      "actions": ["verify-required-features-and-existing-data", "verify-reading-with-normal-account", "verify-authorized-create-change-reopen-and-cleanup-of-own-test-contact", "record-outlook-and-teams-results-separately"],
+      "legacyRetirementRequires": ["customer-acceptance", "feature-parity-for-used-functions", "data-parity-and-storage-verified", "permissions-verified", "rollback-available"],
+      "legacyRetirement": "separate-explicit-customer-decision",
+      "onFailure": "stop-and-identify"
+    },
+    {
+      "id": "stop-and-identify",
+      "actor": "customer-admin-and-provider-support",
+      "actions": ["stop-repeated-reloads", "record-host-frame-url-version-manifest-id-error-and-time", "send-diagnostics-through-private-support-channel"],
+      "doNot": ["publish-customer-details-in-github", "publish-tokens-passwords-or-contact-content", "claim-migration-complete", "delete-legacy-data-or-permissions"]
+    }
+  ],
+  "acceptanceRecordFields": ["checkedUtc", "host", "entryKind", "uiVersion", "manifestId", "buttonVisible", "versionCheckResult", "reloadResult", "customerTenantConfirmed", "requiredFeaturesVerified"],
+  "verificationLimits": {
+    "centralVersionEndpointAndAssetsVerified": true,
+    "isolatedBrowserButtonTestsPassed": true,
+    "authenticatedNewSaasHostAcceptance": "open",
+    "customerTenantEndToEndAcceptance": "open",
+    "legacyObservation": "Bei der lokalen Hostprüfung öffneten Outlook Web und Teams Web noch die SPFx-Oberfläche 1.0.23.0 ohne Updatebutton. Daraus folgt kein Kundenstatus."
+  }
+}
