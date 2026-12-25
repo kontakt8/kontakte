@@ -49,3 +49,5 @@ Bei Problemen nutzen Sie die Tabelle [Fehler gezielt beheben](ADMIN.md#7-fehler-
 Normale Oberflächenupdates kommen zentral beim nächsten Öffnen. Bei geänderten Microsoft-Paketen oder Berechtigungen informiert funktion8 über eine notwendige Aktualisierung. Eine erfolgreiche Einrichtung der Rechte ersetzt den Schreibtest im tatsächlichen Kundenmandanten nicht.
 
 Die Anleitung steht unter CC BY 4.0. Für die Installationsdateien gelten die kundenspezifischen k8-Nutzungsbedingungen. [Lizenz und Nutzungsbedingungen](LICENSE.md) · [Technischer Installationsablauf](install.json) · [Hinweise für Assistenten](AGENTS.md)
+
+**Bereits eine ältere Version ohne Updatebutton installiert?** [Umstieg zur aktuellen Oberfläche](UPGRADE.md) · [Maschinenlesbarer Ablauf mit Erkennung und Fehlerpfaden](client-upgrade.json). Eine SharePoint-/SPFx-App benötigt einen anderen Weg als eine bereits zentral gehostete SaaS-App.
