@@ -100,6 +100,10 @@ Falls `GAL Desk funktion8` fehlt: zuerst die API-Unternehmensanwendung mit Schri
 
 Lassen Sie funktion8 die **tatsächliche Anwendungs-ID des SharePoint-Erweiterungsclients** aus Ihrem Mandanten bestätigen und im bestehenden Kontakt-API-Vertrauenssatz ergänzen. Der Entra-Anzeigename lautet `SharePoint Online Web Client Extensibility`; die Anwendungs-ID ist nicht seine Objekt-ID. Der Kunde braucht dafür keine Zugangsdaten des Anbieters. Bestehende vertrauenswürdige Clients bleiben erhalten. Ohne diese serverseitige Freigabe kann die Oberfläche installiert sein, während der API-Zugriff abgewiesen wird.
 
+Teilen Sie funktion8 dafür zusätzlich die **eigene SharePoint-Hauptadresse** mit, zum Beispiel `https://ihreorganisation.sharepoint.com` (aus dem eigenen Mandanten ablesen, nicht raten). Lassen Sie ausdrücklich bestätigen, dass auch dieser Browser-Ursprung für den Kontaktdienst freigegeben ist. Nur die Microsoft-Zustimmungen reichen für den API-Zugriff nicht.
+
+**Anbieterseitige Prüfung für funktion8:** Den tatsächlichen Kunden-Ursprung sowohl in Azure-Functions-CORS als auch in der erlaubten Ursprungsliste des API-Dienstes berücksichtigen. Für den nativen SPFx-Zugriff muss die eigene Kunden-Mandanten-ID über die reguläre Mandantenkonfiguration auf die richtige Exchange-Organisation auflösbar sein; eine bloße Freischaltung des früheren SaaS-Einstiegs ersetzt diese Konfiguration nicht. Mandant, Rolle und Kontingent weiterhin serverseitig prüfen. Keine Wildcard-Freigabe anstelle des konkreten Kunden-Ursprungs setzen. Bei einer fehlenden Freigabe ist die Kundeninstallation noch nicht vollständig.
+
 ## 7. Teams und Outlook bereitstellen
 
 1. Wählen Sie das bereitgestellte Paket im SharePoint-App-Katalog und **Mit Teams synchronisieren / Zu Teams hinzufügen**. Das Paket enthält das passende Teamsmanifest; SharePoint übernimmt den Mandantenbezug.

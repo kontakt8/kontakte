@@ -45,7 +45,14 @@
       "Contacts.ReadWrite"
     ],
     "providerActivationRequired": true,
-    "providerMustTrustActualSpfxClient": true
+    "providerMustTrustActualSpfxClient": true,
+    "customerSharePointOriginRequired": true,
+    "providerMustVerify": [
+      "native-SPFx-tenant-route-to-own-Exchange-organization",
+      "customer-SharePoint-origin-in-Azure-CORS-and-server-allowlist",
+      "actual-SPFx-client-appId-trusted",
+      "tenant-entitlement-and-pilot-role"
+    ]
   },
   "installScope": "each-customer-tenant-separately",
   "installFrom": "github-release-only-including-provider-pilot",
