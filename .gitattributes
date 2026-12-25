@@ -1,2 +1,5 @@
-/pakete/k8-kontakte-microsoft365.zip -text
-/pakete/k8-kontakte-outlook.xml -text
+/pakete/firmenadressbuch.sppkg -text
+*.ps1 text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
