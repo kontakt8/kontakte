@@ -15,7 +15,6 @@ param(
     [switch]$Apply
 )
 $ErrorActionPreference = 'Stop'
-$frontendId = '44cb7bcc-4372-4178-8fb0-ff11c9f09cb1'
 $apiId = '90a1065f-11e3-455d-be51-b147bb3bc4d1'
 $graphId = '00000003-0000-0000-c000-000000000000'
 $exchangeId = '00000002-0000-0ff1-ce00-000000000000'
@@ -63,24 +62,6 @@ function EnsureSp([string]$AppId) {
     if($sp.appId -ine $AppId -or !$sp.accountEnabled){throw "Unternehmensanwendung fehlt oder ist gesperrt: $AppId"}
     $sp
 }
-function EnsureDelegated($Client,$Resource,[string]$Permission,[string]$UserId) {
-    if(!@($Resource.oauth2PermissionScopes|Where-Object {$_.value -ceq $Permission -and $_.isEnabled}).Count){throw "Delegierte Berechtigung fehlt: $Permission"}
-    $filter=[uri]::EscapeDataString("clientId eq '$($Client.id)' and resourceId eq '$($Resource.id)'")
-    $grants=@(GraphRows ('/v1.0/oauth2PermissionGrants?$filter='+$filter))
-    if(@($grants|Where-Object {$_.consentType -eq 'AllPrincipals' -and $Permission -cin ($_.scope -split ' ')}).Count){return}
-    $own=@($grants|Where-Object {$_.consentType -eq 'Principal' -and $_.principalId -eq $UserId})
-    if($own.Count -gt 1){throw 'Mehrdeutige Benutzerzustimmung. Keine Aenderung.'}
-    if($own.Count){
-        $scopes=@($own[0].scope -split ' '|Where-Object {$_})
-        if($Permission -cnotin $scopes){$null=Graph PATCH ('/v1.0/oauth2PermissionGrants/'+$own[0].id) @{scope=((@($scopes)+$Permission|Sort-Object -Unique)-join ' ')}}
-    }else{
-        $null=Graph POST '/v1.0/oauth2PermissionGrants' @{clientId=$Client.id;resourceId=$Resource.id;consentType='Principal';principalId=$UserId;scope=$Permission}
-    }
-    $verified=@(GraphRows ('/v1.0/oauth2PermissionGrants?$filter='+$filter)|Where-Object {
-        ($_.consentType -eq 'AllPrincipals' -or ($_.consentType -eq 'Principal' -and $_.principalId -eq $UserId)) -and $Permission -cin ($_.scope -split ' ')
-    })
-    if(!$verified.Count){throw "Zustimmung nicht zurueckgelesen: $Permission"}
-}
 function EnsureRole($Resource,[string]$PrincipalId,[string]$RoleId) {
     $path='/v1.0/servicePrincipals/'+$Resource.id+'/appRoleAssignedTo'
     if(!@(GraphRows $path|Where-Object {$_.principalId -eq $PrincipalId -and $_.appRoleId -eq $RoleId}).Count){
@@ -116,7 +97,7 @@ try {
         Import-Module $module
     }
     # Vorschau erfordert nur Leserechte. Erst -Apply fordert Verwaltungsrechte an.
-    $scopes=if($Apply){@('Application.ReadWrite.All','DelegatedPermissionGrant.ReadWrite.All','AppRoleAssignment.ReadWrite.All','User.Read.All')}else{@('Application.Read.All','Directory.Read.All')}
+    $scopes=if($Apply){@('Application.ReadWrite.All','AppRoleAssignment.ReadWrite.All','User.Read.All')}else{@('Application.Read.All','Directory.Read.All')}
     Connect-MgGraph -TenantId $TenantId -Scopes $scopes -ContextScope Process -NoWelcome|Out-Null
     $graphConnected=$true
     $context=Get-MgContext
@@ -130,7 +111,7 @@ try {
     # Every connected Exchange session must match the tenant and admin above.
     # ExternalDirectoryOrganizationId is not consistently returned by Get-OrganizationConfig.
     $initialDomain=@(Get-AcceptedDomain|Where-Object {([string]$_.DomainName) -like '*.onmicrosoft.com'}|Select-Object -ExpandProperty DomainName|ForEach-Object {[string]$_})
-    $frontend=FindSp $frontendId; $api=FindSp $apiId
+    $api=FindSp $apiId
     $graph=FindSp $graphId; $exchange=FindSp $exchangeId
     if(!$graph -or !$exchange){throw 'Microsoft Graph oder Exchange Online fehlt im Mandanten.'}
     foreach($spec in $roleSpecs){
@@ -147,21 +128,16 @@ try {
     $group=@(Get-RoleGroup|Where-Object Name -eq $groupName)
     if($group.Count){CheckGroup $group[0]}
     Write-Host "Zielmandant: $TenantId | Admin: $AdminUpn | Pilot: $EditorUpn"
-    Write-Host 'Plan: Frontend und API bereitstellen; Lese-/API-Zustimmung nur fuer den Pilot; GAL.Editor nur fuer den Pilot.'
+    Write-Host 'Plan: Kontakt-API bereitstellen; GAL.Editor nur fuer den Pilot. SPFx-API-Zustimmungen separat im SharePoint Admin Center genehmigen.'
     Write-Host 'Plan: Exchange.ManageAsApp an die k8-API; sieben Exchange-Cmdlets fuer externe Mailkontakte an die Anwendung.'
     Write-Host 'Die aktuelle Produktversion erlaubt GAL.Editor auch Kontaktloeschungen. Das Pilotkonto entsprechend auswaehlen.'
     if(!$Apply){Write-Host 'VORSCHAU BEENDET. Keine k8-Zuweisung geaendert. Fuer die Einrichtung denselben Aufruf mit -Apply wiederholen.';return}
-    $frontend=EnsureSp $frontendId; $api=EnsureSp $apiId
+    $api=EnsureSp $apiId
     $editorRole=@($api.appRoles|Where-Object {$_.value -ceq 'GAL.Editor' -and $_.isEnabled -and 'User' -in $_.allowedMemberTypes})
     $exchangeRole=@($exchange.appRoles|Where-Object {$_.value -ceq 'Exchange.ManageAsApp' -and $_.isEnabled -and 'Application' -in $_.allowedMemberTypes})
     if($editorRole.Count -ne 1 -or $exchangeRole.Count -ne 1){throw 'Erwartete k8- oder Exchange-App-Rolle fehlt.'}
-    EnsureDelegated $frontend $graph 'OrgContact.Read.All' $editor.id
-    EnsureDelegated $frontend $api 'access_as_user' $editor.id
     EnsureRole $api $editor.id $editorRole[0].id
-    if($frontend.appRoleAssignmentRequired){
-        if(@($frontend.appRoles|Where-Object {$_.isEnabled -and 'User' -in $_.allowedMemberTypes}).Count){throw 'Frontend verlangt eine benannte Benutzerrolle. IT muss die passende Rolle zuweisen; keine automatische Auswahl.'}
-        EnsureRole $frontend $editor.id '00000000-0000-0000-0000-000000000000'
-    }
+
     foreach($spec in $roleSpecs){
         if(!@(Get-ManagementRole|Where-Object Name -eq $spec.Name).Count){
             $null=New-ManagementRole -Name $spec.Name -Parent $spec.Parent

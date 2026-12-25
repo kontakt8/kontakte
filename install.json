@@ -1,234 +1,140 @@
 {
   "schemaVersion": 1,
-  "product": "k8",
-  "name": "k8 Kontakte für Microsoft 365",
-  "repository": "https://github.com/kontakt8/kontakte",
-  "language": "de",
-  "tenant": {
-    "type": "microsoft-365-commercial",
-    "idFormat": "uuid",
-    "requiresExchangeOnline": true,
-    "requiresCustomerAzure": false,
-    "requiresCustomerSharePoint": false,
-    "providerActivation": {
-      "service": "Verwaltung8",
-      "product": "k8",
-      "requiredTenantStatus": "active",
-      "requiredProductEnabled": true,
-      "writeQuotaRequiredForWriting": true
+  "kind": "kontakt8.spfx-installation",
+  "product": "Kontakte",
+  "hosting": "customer-sharepoint-spfx",
+  "solutionId": "89e91a9e-9dab-41bb-be87-d8b4fed73fe3",
+  "componentId": "e0a27dbd-1352-45a5-aa40-8a4f4a53174a",
+  "teamsManifestId": "74a38712-b342-4f96-8702-54c563656933",
+  "release": {
+    "version": "1.0.26.0",
+    "tag": "spfx-v1.0.26.0",
+    "validationStatus": "pilot-acceptance-pending",
+    "localTests": 137,
+    "hostAcceptance": {
+      "outlook": "pending",
+      "teams": "pending"
     }
   },
-  "roles": {
-    "deploymentAdmin": {
-      "authority": "entra",
-      "oneOf": [
-        "Global Administrator"
-      ]
-    },
-    "consentAdmin": {
-      "authority": "entra",
-      "oneOf": [
-        "Privileged Role Administrator",
-        "Global Administrator"
-      ]
-    },
-    "exchangeRoleAdmin": {
-      "authority": "exchange-online",
-      "requires": [
-        "Role Management"
-      ]
-    },
-    "editor": {
-      "authority": "k8-contact-api",
-      "requires": [
-        "GAL.Editor"
-      ],
-      "currentProductionIncludesDeletion": true
-    },
-    "providerAdmin": {
-      "authority": "verwaltung8",
-      "requires": [
-        "Verwaltung8.Admin"
-      ]
-    }
+  "package": {
+    "fileName": "firmenadressbuch.sppkg",
+    "downloadUrl": "https://github.com/kontakt8/kontakte/releases/download/spfx-v1.0.26.0/firmenadressbuch.sppkg",
+    "sha256": "41f514a526906f7b8cd865e2ad0e570b709a28465caaa3359567ef8592514399",
+    "size": 285401
   },
-  "delegatedPermissions": [
-    {
-      "client": "frontend",
-      "resource": "microsoft-graph",
-      "scope": "OrgContact.Read.All",
-      "neededFor": "read"
+  "setup": {
+    "path": "scripts/Initialize-K8SpfxCustomer.ps1",
+    "sha256": "e3bf9e8ca80bfe87202c755b5111e7ccd8abe37c9ea0f382a185448f5411e6e3",
+    "powerShellMinimum": "7.4",
+    "previewDefault": true,
+    "applySwitch": "-Apply"
+  },
+  "authentication": {
+    "mode": "SPFx-AadTokenProviderFactory",
+    "tenantSource": "pageContext.aadInfo.tenantId",
+    "providerAccountEmbedded": false,
+    "api": {
+      "appId": "90a1065f-11e3-455d-be51-b147bb3bc4d1",
+      "resource": "GAL Desk funktion8",
+      "scope": "access_as_user"
     },
-    {
-      "client": "frontend",
-      "resource": "contact-api",
-      "scope": "access_as_user",
-      "neededFor": "read"
-    }
-  ],
+    "graphDelegatedScopes": [
+      "OrgContact.Read.All",
+      "Contacts.Read",
+      "Contacts.ReadWrite"
+    ],
+    "providerActivationRequired": true,
+    "providerMustTrustActualSpfxClient": true
+  },
+  "installScope": "each-customer-tenant-separately",
+  "installFrom": "github-release-only-including-provider-pilot",
   "steps": [
     {
       "id": "identify-tenant",
-      "actor": "customer",
-      "action": "confirm-tenant-id-and-pilot-user",
-      "requires": [],
-      "verify": "session-tenant-id-matches-requested-tenant-id"
+      "actor": "customer-admin",
+      "action": "Confirm own tenant, SharePoint admin, global admin and named pilot account."
     },
     {
-      "id": "activate-product",
+      "id": "service-setup",
+      "actor": "customer-admin",
+      "action": "Run checksum-verified Initialize-K8SpfxCustomer.ps1 preview, then -Apply. This does not install SPFx or approve SharePoint API access."
+    },
+    {
+      "id": "download",
+      "actor": "customer-admin",
+      "action": "Download package.downloadUrl and compare SHA-256 with package.sha256. Do not rebuild locally."
+    },
+    {
+      "id": "sharepoint",
+      "actor": "sharepoint-admin",
+      "action": "Apps > Manage apps > Upload firmenadressbuch.sppkg in own tenant app catalog; replace existing same solutionId and deploy."
+    },
+    {
+      "id": "api-consent",
+      "actor": "global-admin",
+      "action": "SharePoint admin > Advanced > API access. Approve only the exact resource/scope pairs in authentication."
+    },
+    {
+      "id": "provider-activation",
       "actor": "provider",
-      "role": "providerAdmin",
-      "action": "activate-customer-and-product",
-      "requires": [
-        "identify-tenant"
-      ],
-      "verify": "provider-reports-k8-enabled-for-tenant-id"
+      "action": "Verify customer tenant entitlement, Exchange organization binding, GAL.Editor pilot, and register actual SharePoint extensibility client appId in existing API trusted clients. Preserve existing entries."
     },
     {
-      "id": "assign-apps",
-      "actor": "customer",
-      "role": "deploymentAdmin",
-      "action": "upload-selected-packages-and-assign-pilot",
-      "requires": [
-        "identify-tenant"
-      ],
-      "portal": "https://admin.microsoft.com/",
-      "verify": "selected-manifest-ids-assigned-to-pilot"
+      "id": "teams-sync",
+      "actor": "sharepoint-admin",
+      "action": "Select deployed package and Sync to Teams; preserve teamsManifestId. Assign only named pilot in Teams/M365 admin. No provider-hosted launch URL."
     },
     {
-      "id": "grant-reading",
-      "actor": "customer",
-      "role": "consentAdmin",
-      "action": "grant-delegated-permissions-for-read",
-      "requires": [
-        "identify-tenant"
-      ],
-      "portal": "https://entra.microsoft.com/",
-      "verify": "both-frontend-scopes-confirmed-in-target-tenant"
+      "id": "host-acceptance",
+      "actor": "pilot-user",
+      "action": "Open Kontakte in Teams Web and Outlook Web, verify own SharePoint frame, running version, contacts and update button. Save/reopen/delete one authorized synthetic contact."
     },
     {
-      "id": "verify-reading",
-      "actor": "customer",
-      "action": "open-assigned-hosts-and-read-contacts",
-      "requires": [
-        "activate-product",
-        "assign-apps",
-        "grant-reading"
-      ],
-      "verify": "pilot-sees-own-organisation-and-contacts"
-    },
-    {
-      "id": "configure-writing",
-      "actor": "customer",
-      "optional": true,
-      "roles": [
-        "consentAdmin",
-        "exchangeRoleAdmin"
-      ],
-      "action": "grant-exchange-app-role-and-assign-editor-rights",
-      "requires": [
-        "identify-tenant",
-        "grant-reading"
-      ],
-      "verify": "editor-has-gal-editor-and-api-service-principal-has-scoped-exchange-cmdlets"
-    },
-    {
-      "id": "verify-writing",
-      "actor": "customer",
-      "optional": true,
-      "role": "editor",
-      "action": "create-update-delete-own-test-contact",
-      "requires": [
-        "configure-writing"
-      ],
-      "verify": "read-back-each-change-and-confirm-cleanup"
+      "id": "cleanup",
+      "actor": "customer-admin",
+      "action": "Remove obsolete extra Azure app identified in cleanup. SPFx older versions are replaced in place; do not delete the SPFx solution or contacts."
     }
   ],
-  "updates": {
-    "normalRelease": "central-web-on-next-open",
-    "manifestChange": "customer-admin-package-update-if-required",
-    "minimumUiVersionWithUpdateButton": "1.0.24.0",
-    "upgradeFlowFile": "client-upgrade.json",
-    "upgradeFlowUrl": "https://raw.githubusercontent.com/kontakt8/kontakte/main/client-upgrade.json",
-    "upgradeGuideUrl": "https://github.com/kontakt8/kontakte/blob/main/UPGRADE.md"
+  "update": {
+    "button": "Nach neuer Version suchen",
+    "catalogUrl": "https://raw.githubusercontent.com/kontakt8/kontakte/main/spfx-install.json",
+    "newerGithubPackage": "administrator-updates-own-tenant",
+    "newerInstalledPackage": "user-reloads-client",
+    "crossTenantAutoDeployment": false
   },
-  "documentation": {
-    "customer": "README.md",
-    "administrators": "ADMIN.md",
-    "agent": "AGENTS.md",
-    "upgrade": "UPGRADE.md"
+  "cleanup": {
+    "guide": "AUFRAEUMEN.md",
+    "obsoleteApps": [
+      {
+        "manifestId": "d281510c-5077-470b-a73f-961a82b32062",
+        "type": "teams-m365-personal",
+        "displayName": "k8 Kontakte",
+        "launchOrigin": "https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/personal.html",
+        "portals": [
+          "https://admin.microsoft.com/",
+          "https://admin.teams.microsoft.com/"
+        ],
+        "action": "Remove organizational deployment/catalog entry and remaining personal installations and policy pins only when identity matches. Skip absent apps."
+      },
+      {
+        "manifestId": "48233aea-59de-4780-9024-c9d85af10678",
+        "type": "office-mail-add-in",
+        "launchOrigin": "https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/mail.html",
+        "portals": [
+          "https://admin.microsoft.com/"
+        ],
+        "action": "Remove Integrated apps/Add-ins deployment and any personal Outlook add-in only when identity matches. Skip absent apps."
+      }
+    ],
+    "keepSolutionId": "89e91a9e-9dab-41bb-be87-d8b4fed73fe3",
+    "keepTeamsManifestId": "74a38712-b342-4f96-8702-54c563656933",
+    "deleteContacts": false,
+    "deleteSharePointData": false
   },
-  "applications": {
-    "frontend": {
-      "applicationId": "44cb7bcc-4372-4178-8fb0-ff11c9f09cb1"
-    },
-    "contact-api": {
-      "applicationId": "90a1065f-11e3-455d-be51-b147bb3bc4d1"
-    }
-  },
-  "packages": [
-    {
-      "id": "personal-app",
-      "type": "teams-app",
-      "hosts": [
-        "teams",
-        "outlook"
-      ],
-      "appId": "d281510c-5077-470b-a73f-961a82b32062",
-      "version": "1.0.3",
-      "entryPoint": "https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/personal.html",
-      "file": "pakete/k8-kontakte-microsoft365.zip",
-      "downloadUrl": "https://raw.githubusercontent.com/kontakt8/kontakte/main/pakete/k8-kontakte-microsoft365.zip",
-      "sha256": "7a25023852034a61f82b2d859b2faa3f4e81e2a66f669ca9dcf3e214aa1f6f49"
-    },
-    {
-      "id": "outlook-mail-add-in",
-      "type": "office-add-in",
-      "hosts": [
-        "outlook"
-      ],
-      "appId": "48233aea-59de-4780-9024-c9d85af10678",
-      "version": "1.0.1.0",
-      "entryPoint": "https://stgaldeskfunktion8api.z1.web.core.windows.net/saas/mail.html",
-      "file": "pakete/k8-kontakte-outlook.xml",
-      "downloadUrl": "https://raw.githubusercontent.com/kontakt8/kontakte/main/pakete/k8-kontakte-outlook.xml",
-      "sha256": "e667190f5fe7cf0a27ec0ce73c3a9265bbb10ccffc7fda3f750abd5fa451adcf"
-    }
-  ],
-  "applicationPermissions": [
-    {
-      "client": "contact-api",
-      "resource": "exchange-online",
-      "role": "Exchange.ManageAsApp",
-      "neededFor": "write"
-    }
-  ],
-  "exchangeApplicationCommands": [
-    "Get-MailContact",
-    "Get-Contact",
-    "New-MailContact",
-    "Set-Contact",
-    "Set-MailContact",
-    "Remove-MailContact",
-    "Get-AcceptedDomain"
-  ],
-  "setup": {
-    "file": "scripts/Initialize-K8Customer.ps1",
-    "downloadUrl": "https://raw.githubusercontent.com/kontakt8/kontakte/main/scripts/Initialize-K8Customer.ps1",
-    "sha256": "bf14b8eda432ddee3e333b3d8b45b7204bae7ed11c04b58e806458a098adc9ba",
-    "powershellMinimumVersion": "7.4",
-    "exchangeModuleMinimumVersion": "3.11.1",
-    "defaultMode": "preview",
-    "applySwitch": "Apply",
-    "consentScope": "named-pilot-preserving-existing-grants",
-    "requiresGlobalAdminForGuidedSetup": true,
-    "assignsPackages": false,
-    "verifiesProviderActivation": false
-  },
-  "verification": {
-    "documentationCheckedUtc": "2026-12-24",
-    "productionDeploymentId": "fc9aa918-f27c-4c8f-8404-0507d6e47959",
-    "productionExchangeMode": "application",
-    "customerTenantEndToEndVerified": false
+  "troubleshooting": {
+    "invalidAudience": "Tokens for Graph and the contact API must be requested separately; approve Graph and API permissions, do not disable audience validation.",
+    "noApp": "Confirm package deployed, synced Teams app and named-user assignment in own tenant.",
+    "oldVersion": "Confirm own app catalog version and serving SharePoint component, then reload host.",
+    "updateFetchFailed": "Allow raw.githubusercontent.com; do not report up-to-date when the catalog fetch fails."
   }
 }
